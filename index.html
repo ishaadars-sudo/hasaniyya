@@ -178,8 +178,18 @@
     }
     @media print {
       body * { visibility: hidden; }
-      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+      body.print-progress #progressPrintArea, body.print-progress #progressPrintArea * { visibility: visible; }
+      body.print-progress #progressPrintArea {
+        position: fixed; left: 0; top: 0; width: 100%;
+        background: #ffffff !important; color: #0f172a !important;
+        padding: 20px; border: 2px solid #1e3a8a; border-radius: 12px;
+      }
+      body.print-progress #progressPrintArea th { background: #1e3a8a !important; color: #ffffff !important; }
+      body.print-progress #progressPrintArea td, body.print-progress #progressPrintArea h2, body.print-progress #progressPrintArea h4, body.print-progress #progressPrintArea p, body.print-progress #progressPrintArea span {
+        color: #0f172a !important;
+      }
+      body:not(.print-progress) #receiptPrintArea, body:not(.print-progress) #receiptPrintArea * { visibility: visible; }
+      body:not(.print-progress) #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
     }
     .hidden { display: none !important; }
   </style>
@@ -314,8 +324,12 @@
 
     <!-- Student Tab 5: Progress Report -->
     <div id="stTabProgress" class="st-tab hidden">
-      <div class="card">
-        <div class="card-title"><span class="ml">പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & സ്വഭാവ മൂല്യനിർണ്ണയം</span></div>
+      <div class="card" id="progressPrintArea">
+        <div class="card-title">
+          <span class="ml">പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & സ്വഭാവ മൂല്യനിർണ്ണയം</span>
+          <button class="btn btn-primary btn-sm" onclick="downloadProgressReportPDF()">📄 പ്രോഗ്രസ് റിപ്പോർട്ട് PDF ഡൗൺലോഡ്</button>
+        </div>
+        <div id="stProgressPrintHeader" style="background:rgba(59,130,246,0.1); border:1px solid var(--border-soft); border-radius:12px; padding:12px; margin-bottom:14px;"></div>
         <div id="stProgressBody"></div>
       </div>
     </div>
@@ -335,6 +349,14 @@
           <select id="ustClassSelect" onchange="renderUstadClassData()"></select>
         </div>
       </div>
+    </div>
+
+    <!-- Top 3 Class Toppers for Selected Class (Ustad View) -->
+    <div class="card" style="border-color:rgba(245,158,11,0.35);">
+      <div class="card-title">
+        <span class="ml" id="ustTop3Title">🏆 ക്ലാസിലെ ആദ്യ 3 ടോപ്പേഴ്‌സ് (Top 3 Class Toppers)</span>
+      </div>
+      <div class="grid-3" id="ustClassTop3Grid"></div>
     </div>
 
     <div class="tabs" id="ustTabsBar">
@@ -1551,8 +1573,31 @@ function finishClassQuiz(quizId, wasLocked) {
   initStudentPortal();
 }
 
+function downloadProgressReportPDF() {
+  document.body.classList.add("print-progress");
+  window.print();
+  setTimeout(() => document.body.classList.remove("print-progress"), 500);
+}
+
 function renderStudentProgress() {
   const st = CURRENT_USER.data;
+  const totals = computeStudentTotals(st.admNo);
+  const rankInfo = getClassRank(st);
+  const hdrEl = document.getElementById("stProgressPrintHeader");
+  if (hdrEl) {
+    hdrEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong style="font-size:1.05rem;">${STATE.settings.madrasaName}</strong> <span style="font-size:0.8rem; color:var(--accent-glow);">(Reg No: ${STATE.settings.regNo})</span><br/>
+          <span style="font-size:0.86rem;"><b>Student:</b> ${st.name} | <b>Class:</b> ${stdLabel(st.std)}-${st.div} | <b>Adm No:</b> ${st.admNo} | <b>Father:</b> ${st.father}</span>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge badge-paid">Rank: #${rankInfo.rank} / ${rankInfo.total}</span>
+          <span class="badge badge-gold" style="margin-left:4px;">Total Score: ${totals.monthly + totals.routine}</span>
+        </div>
+      </div>
+    `;
+  }
   const myMarks = STATE.marks.filter(m => m.admNo === st.admNo);
   const myConduct = STATE.conduct.filter(c => c.admNo === st.admNo);
 
@@ -1616,6 +1661,32 @@ function renderUstadClassData() {
   const std = Number(document.getElementById("ustClassSelect").value);
   const classStudents = STATE.students.filter(s => s.std === std);
   const subs = CLASS_SUBJECTS[std] || [];
+
+  // Render Top 3 Class Toppers for this class
+  const top3Title = document.getElementById("ustTop3Title");
+  if (top3Title) {
+    top3Title.textContent = CURRENT_LANG === "en"
+      ? `🏆 Top 3 Class Toppers — ${stdLabel(std)}`
+      : `🏆 ${stdLabel(std)} — ക്ലാസിലെ ആദ്യ 3 ടോപ്പേഴ്‌സ്`;
+  }
+  const rankedClass = classStudents.map(s => {
+    const t = computeStudentTotals(s.admNo);
+    return { s, total: t.monthly + t.routine, monthly: t.monthly, routine: t.routine };
+  }).sort((a, b) => b.total - a.total).slice(0, 3);
+
+  const medals = ["🥇 1st Topper", "🥈 2nd Topper", "🥉 3rd Topper"];
+  const top3Grid = document.getElementById("ustClassTop3Grid");
+  if (top3Grid) {
+    top3Grid.innerHTML = rankedClass.length ? rankedClass.map((item, idx) => `
+      <div class="stat-box" style="border-color:${idx===0 ? 'rgba(245,158,11,0.55)' : 'var(--border-soft)'};">
+        <span class="badge ${idx===0 ? 'badge-gold' : 'badge-paid'}">${medals[idx]}</span>
+        <div style="font-weight:700; font-size:0.98rem; margin-top:6px;">${item.s.name}</div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
+          Adm No: ${item.s.admNo} • Total: <b style="color:#fbbf24;">${item.total}</b> (Monthly: ${item.monthly} | Routine: ${item.routine})
+        </div>
+      </div>
+    `).join("") : `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഈ ക്ലാസിൽ വിദ്യാർത്ഥികളില്ല.</p>`;
+  }
 
   // Populate Subject dropdowns
   const subOpts = subs.map(s => `<option value="${s}">${s}</option>`).join("");
@@ -2203,6 +2274,8 @@ const ML_TO_EN = {
   "ടൈംടേബിൾ & പാഠങ്ങൾ": "Timetable & Lessons",
   "ഡെയിലി ക്ലാസ് ക്വിസ്": "Daily Class Quiz",
   "പ്രോഗ്രസ് റിപ്പോർട്ട്": "Progress Report",
+  "📄 പ്രോഗ്രസ് റിപ്പോർട്ട് PDF ഡൗൺലോഡ്": "📄 Download Progress Report PDF",
+  "🏆 ക്ലാസിലെ ആദ്യ 3 ടോപ്പേഴ്‌സ് (Top 3 Class Toppers)": "🏆 Top 3 Class Toppers",
   "ഇന്നത്തെ ഡെയിലി റുട്ടീൻ ചെക്ക്‌ലിസ്റ്റ് (ആകെ 100 പോയിന്റ്)": "Today's Daily Routine Checklist (Total 100 Points)",
   "ഇന്നത്തെ റുട്ടീൻ സേവ് ചെയ്യുക": "Save Today's Routine",
   "പ്രതിമാസ ഫീസ് (Family ID സിസ്റ്റം)": "Monthly Fee (Family ID System)",
