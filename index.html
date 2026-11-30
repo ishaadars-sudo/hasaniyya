@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HASANIYYA - KURIYEDAM | Official Madrasa Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Manjari:wght@400;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060d1f;
+      --bg-card: #0d1936;
+      --bg-card-2: #122247;
+      --border-soft: rgba(96, 165, 250, 0.18);
+      --accent: #3b82f6;
+      --accent-glow: #60a5fa;
+      --gold: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', 'Manjari', sans-serif;
+      background: radial-gradient(circle at top right, #0f234d 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    .ml { font-family: 'Manjari', 'Poppins', sans-serif; }
+    .ar { font-family: 'Amiri', serif; font-size: 1.15em; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+    
+    /* Top Header */
+    .topbar {
+      background: rgba(13, 25, 54, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.3rem; color: #fff;
+      border: 2px solid rgba(255,255,255,0.2);
+      overflow: hidden;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; color: #fff; }
+    .brand-title p { font-size: 0.78rem; color: var(--accent-glow); font-weight: 600; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 16px;
+      font-family: inherit; font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; transition: 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #060d1f; }
+    .btn-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text-main); border: 1px solid var(--border-soft); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      background: rgba(6, 13, 31, 0.85); border: 1px solid var(--border-soft);
+      color: #fff; font-family: inherit; font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-glow); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-soft);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+    }
+    .card-title {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      color: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    .stat-box {
+      background: var(--bg-card-2); border: 1px solid var(--border-soft);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.05); color: var(--text-muted);
+      border: 1px solid transparent; padding: 9px 15px; border-radius: 10px;
+      font-family: inherit; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #fff; border-color: var(--accent-glow);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-soft); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { background: rgba(6, 13, 31, 0.75); color: var(--accent-glow); font-weight: 700; white-space: nowrap; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* Badges */
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block;
+    }
+    .badge-paid { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-pending { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .badge-gold { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    /* Login Center */
+    .login-wrapper {
+      min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 430px; background: var(--bg-card);
+      border: 1px solid var(--border-soft); border-radius: 22px; padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center;
+    }
+    .login-logo-lg {
+      width: 82px; height: 82px; border-radius: 22px; margin: 0 auto 14px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 800; color: #fff; overflow: hidden;
+      border: 2px solid rgba(96,165,250,0.4);
+    }
+    .login-logo-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Routine Checklist */
+    .routine-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-card-2); padding: 11px 14px; border-radius: 12px;
+      margin-bottom: 8px; border: 1px solid var(--border-soft); cursor: pointer;
+    }
+    .routine-item.checked { border-color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card); border: 1px solid var(--border-soft);
+      border-radius: 18px; max-width: 540px; width: 100%; padding: 22px; max-height: 90vh; overflow-y: auto;
+    }
+
+    /* Receipt Print Styling */
+    .receipt-box {
+      background: #ffffff; color: #0f172a; border-radius: 14px; padding: 22px;
+      border: 2px dashed #1e3a8a;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" id="hdrLogoBox">H</div>
+      <div class="brand-title">
+        <h1 id="hdrMadrasaName">HASANIYYA - KURIYEDAM</h1>
+        <p id="hdrMadrasaSub">Reg No: 5656 | Academic Year: 2026</p>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="syncStatusBadge" class="badge badge-gold hidden">Synced</span>
+      <button id="btnAdminModal" class="btn btn-ghost btn-sm" onclick="openAdminLogin()">Admin</button>
+      <button id="btnLogout" class="btn btn-rose btn-sm hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- 1. CLEAN OFFICIAL LOGIN SCREEN (Zero Exposed IDs) -->
+  <main id="viewLogin" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo-lg" id="loginLogoBox">H</div>
+      <h2 id="loginTitle" style="font-size:1.35rem; font-weight:800;">HASANIYYA - KURIYEDAM</h2>
+      <p id="loginSub" style="color:var(--accent-glow); font-size:0.85rem; margin-bottom:20px;">Reg No: 5656 • Year: 2026</p>
+      
+      <div style="text-align:left; margin-bottom:14px;">
+        <label class="ml" style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:6px;">
+          സ്റ്റുഡന്റ് ID അല്ലെങ്കിൽ ഉസ്താദ് ID നൽകുക
+        </label>
+        <input type="text" id="loginIdInput" placeholder="Enter Your Login ID" style="text-transform:uppercase; font-weight:700; letter-spacing:1px; text-align:center; font-size:1.05rem;" onkeydown="if(event.key==='Enter') handleLogin()" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1rem;" onclick="handleLogin()">
+        പ്രവേശിക്കുക (Login)
+      </button>
+      <p id="loginError" class="ml" style="color:#fb7185; font-size:0.83rem; margin-top:10px; display:none;"></p>
+    </div>
+  </main>
+
+  <!-- 2. STUDENT PORTAL -->
+  <section id="viewStudent" class="container hidden">
+    <div class="card" style="background:linear-gradient(135deg, #0f2557, #0b1736);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge badge-gold" id="stClassBadge">Class 1 - A</span>
+          <span class="badge badge-paid" id="stRankBadge" style="margin-left:6px;">Class Rank: #1</span>
+          <h2 id="stName" style="font-size:1.35rem; font-weight:800; margin-top:6px;">STUDENT NAME</h2>
+          <p id="stMeta" style="font-size:0.84rem; color:var(--text-muted);">Adm No: 000 | Reg No: 000 | Father: Name</p>
+        </div>
+        <div class="grid-3" style="min-width:260px;">
+          <div class="stat-box">
+            <div class="stat-label ml">ഡെയിലി റുട്ടീൻ</div>
+            <div class="stat-val" id="stRoutinePts" style="color:#34d399;">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label ml">മന്ത്ലി സ്കോർ</div>
+            <div class="stat-val" id="stMonthlyPts" style="color:#fbbf24;">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label ml">ഫീസ് സ്റ്റാറ്റസ്</div>
+            <div id="stFeeHeaderStatus" style="margin-top:6px;"><span class="badge badge-pending">PENDING</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchStudentTab('stTabRoutine', this)">ഡെയിലി റുട്ടീൻ (100)</button>
+      <button class="tab-btn" onclick="switchStudentTab('stTabFees', this)">ഫീസ് & റെസിപ്റ്റ് (GPay)</button>
+      <button class="tab-btn" onclick="switchStudentTab('stTabTimetable', this)">ടൈംടേബിൾ & പാഠങ്ങൾ</button>
+      <button class="tab-btn" onclick="switchStudentTab('stTabQuiz', this)">ഡെയിലി ക്ലാസ് ക്വിസ്</button>
+      <button class="tab-btn" onclick="switchStudentTab('stTabProgress', this)">പ്രോഗ്രസ് റിപ്പോർട്ട്</button>
+    </div>
+
+    <!-- Student Tab 1: Daily Routine -->
+    <div id="stTabRoutine" class="st-tab">
+      <div class="card">
+        <div class="card-title">
+          <span class="ml" id="stRoutineCatTitle">ഇന്നത്തെ ഡെയിലി റുട്ടീൻ ചെക്ക്‌ലിസ്റ്റ് (ആകെ 100 പോയിന്റ്)</span>
+          <span class="badge badge-gold" id="stTodayRoutineScore">ഇന്ന്: 0 / 100</span>
+        </div>
+        <div id="stRoutineList"></div>
+        <button class="btn btn-emerald" style="margin-top:10px;" onclick="saveStudentRoutine()">ഇന്നത്തെ റുട്ടീൻ സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Student Tab 2: Fees & Receipts -->
+    <div id="stTabFees" class="st-tab hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="ml">പ്രതിമാസ ഫീസ് (Family ID സിസ്റ്റം)</span></div>
+          <div id="stMonthlyFeeBox"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ml">പരീക്ഷാ ഫീസ് & മറ്റ് ഫണ്ടുകൾ</span></div>
+          <div id="stExtraFeesBox"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ml">എന്റെ ഫീസ് റെസിപ്റ്റുകൾ (Digital Receipts)</span></div>
+        <div id="stReceiptsList"></div>
+      </div>
+    </div>
+
+    <!-- Student Tab 3: Timetable & Lessons -->
+    <div id="stTabTimetable" class="st-tab hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="ml">ക്ലാസ് ടൈംടേബിൾ (വെള്ളി അവധി)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ദിവസം</th><th>വിഷയങ്ങൾ (Malayalam & العربية)</th></tr></thead>
+              <tbody id="stTimetableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="ml">ഇന്നത്തെ പാഠഭാഗങ്ങളും ഹോംവർക്കും</span></div>
+          <div id="stLessonsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Tab 4: Daily Class Quiz -->
+    <div id="stTabQuiz" class="st-tab hidden">
+      <div class="card" id="stQuizContainer"></div>
+    </div>
+
+    <!-- Student Tab 5: Progress Report -->
+    <div id="stTabProgress" class="st-tab hidden">
+      <div class="card">
+        <div class="card-title"><span class="ml">പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & സ്വഭാവ മൂല്യനിർണ്ണയം</span></div>
+        <div id="stProgressBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. USTAD PORTAL (Includes Sadr Special Tabs for HAK321) -->
+  <section id="viewUstad" class="container hidden">
+    <div class="card" style="background:linear-gradient(135deg, #0f2557, #0b1736);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="badge badge-gold" id="ustRoleBadge">USTAD PORTAL</span>
+          <h2 id="ustName" style="font-size:1.3rem; font-weight:800; margin-top:4px;">Ustad Name</h2>
+          <p id="ustClassesInfo" style="font-size:0.84rem; color:var(--accent-glow);">Assigned Classes: -</p>
+        </div>
+        <div style="min-width:210px;">
+          <label class="ml" style="font-size:0.78rem; color:var(--text-muted);">ക്ലാസ് തിരഞ്ഞെടുക്കുക (Select Class)</label>
+          <select id="ustClassSelect" onchange="renderUstadClassData()"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" id="ustTabsBar">
+      <button class="tab-btn active" onclick="switchUstadTab('ustTabAtt', this)">ഹാജർ (Attendance)</button>
+      <button class="tab-btn" onclick="switchUstadTab('ustTabLessons', this)">പാഠഭാഗങ്ങൾ (Lessons)</button>
+      <button class="tab-btn" onclick="switchUstadTab('ustTabMarks', this)">മാർക്ക് & ഡിക്ടേഷൻ</button>
+      <button class="tab-btn" onclick="switchUstadTab('ustTabConduct', this)">സ്വഭാവം & വസ്ത്രധാരണം (100)</button>
+      <button class="tab-btn" onclick="switchUstadTab('ustTabFunds', this)">കലണ്ടർ & ഫണ്ട് കളക്ഷൻ</button>
+      <button class="tab-btn" onclick="switchUstadTab('ustTabQuiz', this)">വൺ-പേസ്റ്റ് ക്വിസ്</button>
+      <button class="tab-btn" onclick="switchUstadTab('ustTabTimetable', this)">ടൈംടേബിൾ സെറ്റ്</button>
+      <button class="tab-btn sadr-only hidden" style="border-color:var(--gold); color:#fbbf24;" onclick="switchUstadTab('ustTabSadrMaster', this)">⭐ സദർ മാസ്റ്റർ ഡാഷ്‌ബോർഡ്</button>
+    </div>
+
+    <!-- Ustad Tab 1: Attendance -->
+    <div id="ustTabAtt" class="ust-tab">
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">ഇന്നത്തെ ഡിജിറ്റൽ ഹാജർ</span>
+          <input type="date" id="ustAttDate" style="width:auto;" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Adm No</th><th>വിദ്യാർത്ഥിയുടെ പേര്</th><th>ഹാജർ (Status)</th></tr></thead>
+            <tbody id="ustAttBody"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-emerald" style="margin-top:12px;" onclick="saveAttendance()">ഹാജർ സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 2: Daily Lessons -->
+    <div id="ustTabLessons" class="ust-tab hidden">
+      <div class="card">
+        <div class="card-title"><span class="ml">ഇന്ന് എടുത്ത പാഠഭാഗങ്ങൾ & ഹോംവർക്ക് അപ്‌ഡേറ്റ്</span></div>
+        <div class="grid-2">
+          <div>
+            <label class="ml" style="font-size:0.82rem;">വിഷയം (Subject - മലയാളം & العربية)</label>
+            <select id="ustLessonSubject"></select>
+          </div>
+          <div>
+            <label class="ml" style="font-size:0.82rem;">തീയതി</label>
+            <input type="date" id="ustLessonDate" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label class="ml" style="font-size:0.82rem;">ഇന്ന് പഠിപ്പിച്ച പാഠഭാഗം (Topic Covered)</label>
+          <input type="text" id="ustLessonTopic" placeholder="ഉദാ: അദ്ധ്യായം 3 - വുളൂഇന്റെ ഫർളുകൾ" />
+        </div>
+        <div style="margin-top:10px;">
+          <label class="ml" style="font-size:0.82rem;">ഹോംവർക്ക് / നിർദ്ദേശങ്ങൾ</label>
+          <input type="text" id="ustLessonHw" placeholder="ഉദാ: ചോദ്യോത്തരങ്ങൾ നോട്ടുബുക്കിൽ എഴുതി വരുക" />
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="postLessonUpdate()">പാഠഭാഗം പോസ്റ്റ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 3: Marks, Unit Test & Dictation -->
+    <div id="ustTabMarks" class="ust-tab hidden">
+      <div class="card">
+        <div class="card-title"><span class="ml">പരീക്ഷാ മാർക്ക്, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ എൻട്രി</span></div>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label class="ml" style="font-size:0.8rem;">പരീക്ഷാ വിഭാഗം</label>
+            <select id="ustExamType">
+              <option value="Unit Test">യൂണിറ്റ് ടെസ്റ്റ് (Unit Test)</option>
+              <option value="Dictation">ഡിക്ടേഷൻ / കേട്ടെഴുത്ത് (Dictation)</option>
+              <option value="Quarterly Exam">പാദവാർഷിക പരീക്ഷ (Quarterly)</option>
+              <option value="Half-Yearly Exam">അർദ്ധവാർഷിക പരീക്ഷ (Half-Yearly)</option>
+              <option value="Annual Exam">വാർഷിക പരീക്ഷ (Annual)</option>
+            </select>
+          </div>
+          <div>
+            <label class="ml" style="font-size:0.8rem;">വിഷയം (Subject)</label>
+            <select id="ustMarkSubject"></select>
+          </div>
+          <div>
+            <label class="ml" style="font-size:0.8rem;">പരമാവധി മാർക്ക് (Max Marks)</label>
+            <input type="number" id="ustMaxMarks" value="50" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Adm No</th><th>വിദ്യാർത്ഥി</th><th>ലഭിച്ച മാർക്ക്</th></tr></thead>
+            <tbody id="ustMarksBody"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-emerald" style="margin-top:12px;" onclick="saveClassMarks()">മാർക്കുകൾ സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 4: 100-Mark Monthly Conduct & Dress Code -->
+    <div id="ustTabConduct" class="ust-tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">മാസാന്ത്യ സ്വഭാവം, വസ്ത്രധാരണം & അച്ചടക്കം (100 മാർക്ക്)</span>
+          <input type="month" id="ustConductMonth" style="width:auto;" />
+        </div>
+        <p class="ml" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+          പെരുമാറ്റം (40), വസ്ത്രധാരണം/വൃത്തി (30), അച്ചടക്കം/കൃത്യനിഷ്ഠ (30) എന്നിവ ചേർത്ത് 100-ൽ മാർക്ക് നൽകുക.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Adm No</th>
+                <th>വിദ്യാർത്ഥി</th>
+                <th>പെരുമാറ്റം (40)</th>
+                <th>വസ്ത്രധാരണം (30)</th>
+                <th>അച്ചടക്കം (30)</th>
+                <th>ആകെ (100)</th>
+              </tr>
+            </thead>
+            <tbody id="ustConductBody"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="saveConductMarks()">100-മാർക്ക് മൂല്യനിർണ്ണയം സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 5: Class Collections (Calendar, Books, Custom Funds) -->
+    <div id="ustTabFunds" class="ust-tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">കലണ്ടർ, പുസ്തകങ്ങൾ & മറ്റ് ക്ലാസ് ഫണ്ട് കളക്ഷൻ</span>
+          <select id="ustFundSelect" style="width:auto;" onchange="renderUstadFundTable()"></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Adm No</th><th>വിദ്യാർത്ഥി</th><th>തുക (₹)</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead>
+            <tbody id="ustFundBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 6: Single-Page One-Paste Quiz Builder -->
+    <div id="ustTabQuiz" class="ust-tab hidden">
+      <div class="card">
+        <div class="card-title"><span class="ml">വൺ-പേസ്റ്റ് ഡെയിലി ക്വിസ് നിർമ്മാണം (Strict Timer & Tab Lock)</span></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="ml" style="font-size:0.82rem;">ക്വിസ് തലക്കെട്ട് (Quiz Title)</label>
+            <input type="text" id="ustQuizTitle" placeholder="ഉദാ: ഫിഖ്ഹ് ഡെയിലി ക്വിസ് - അദ്ധ്യായം 2" />
+          </div>
+          <div>
+            <label class="ml" style="font-size:0.82rem;">സമയപരിധി (Timer in Minutes)</label>
+            <input type="number" id="ustQuizTimer" value="5" min="1" max="60" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="ml" style="font-size:0.82rem;">ചോദ്യങ്ങൾ ഒറ്റയടിക്ക് പേസ്റ്റ് ചെയ്യുക (One-Paste Format):</label>
+          <p style="font-size:0.76rem; color:var(--accent-glow); margin-bottom:6px;">
+            Format: ചോദ്യം | ഓപ്ഷൻ A | ഓപ്ഷൻ B | ഓപ്ഷൻ C | ഓപ്ഷൻ D | ശരിയുത്തരം (A/B/C/D) — ഓരോ ചോദ്യവും പുതിയ വരിയിൽ നൽകുക.
+          </p>
+          <textarea id="ustQuizRaw" rows="6" placeholder="വുളൂഇന്റെ ഫർളുകൾ എത്ര? | 4 | 6 | 5 | 7 | B&#10;ഖുർആനിലെ ഏറ്റവും വലിയ സൂറത്ത് ഏത്? | യാസീൻ | അൽ-ബഖറ | ഫാത്തിഹ | ഇഖ്‌ലാസ് | B"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="publishClassQuiz()">ക്വിസ് പോസ്റ്റ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 7: One-Click Timetable Builder -->
+    <div id="ustTabTimetable" class="ust-tab hidden">
+      <div class="card">
+        <div class="card-title"><span class="ml">ക്ലാസ് ടൈംടേബിൾ ക്രമീകരണം (തിങ്കൾ - ഞായർ | വെള്ളി അവധി)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ദിവസം</th><th>ഒന്നാം പിരീഡ് (Period 1)</th><th>രണ്ടാം പിരീഡ് (Period 2)</th></tr></thead>
+            <tbody id="ustTimetableEditorBody"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-emerald" style="margin-top:12px;" onclick="saveClassTimetable()">ടൈംടേബിൾ സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 8: SADR USTAD MASTER DASHBOARD (HAK321 Only) -->
+    <div id="ustTabSadrMaster" class="ust-tab hidden">
+      <div class="grid-4" id="sadrSummaryStats"></div>
+
+      <!-- Sadr Control 1: Class-Wise Exam Fee Settings (Std 1 to +2) -->
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">ഓരോ ക്ലാസിന്റെയും പരീക്ഷാ ഫീസ് നിയന്ത്രണം (Class-wise Exam Fee)</span>
+          <button class="btn btn-emerald btn-sm" onclick="saveClassExamFees()">പരീക്ഷാ ഫീസ് സേവ് ചെയ്യുക</button>
+        </div>
+        <div class="grid-4" id="sadrExamFeeGrid"></div>
+      </div>
+
+      <!-- Sadr Control 2: Add New Fund / Collection Item Dynamically -->
+      <div class="card">
+        <div class="card-title"><span class="ml">പുതിയ ഫണ്ട് / കളക്ഷൻ ഇനം ചേർക്കുക (ഉദാ: കലണ്ടർ, ബുക്സ്, ഫെസ്റ്റ് ഫണ്ട്)</span></div>
+        <div class="grid-3">
+          <input type="text" id="newFundTitle" placeholder="ഫണ്ടിന്റെ പേര് (ഉദാ: കലണ്ടർ 2026)" />
+          <input type="number" id="newFundAmount" placeholder="തുക (₹)" />
+          <button class="btn btn-primary" onclick="addNewCustomFund()">➕ ഫണ്ട് ചേർക്കുക</button>
+        </div>
+        <div id="sadrFundBreakdown" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Sadr Control 3: Monthly Fee Paid vs Pending & GPay Approvals -->
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">മാസഫീസ് റിപ്പോർട്ട് (Paid vs Pending & Verification)</span>
+          <select id="sadrFeeFilter" style="width:auto;" onchange="renderSadrMaster()">
+            <option value="ALL">എല്ലാ വിദ്യാർത്ഥികളും (105)</option>
+            <option value="PAID">ഫീസ് അടച്ചവർ (Paid)</option>
+            <option value="PENDING">അടയ്ക്കാനുള്ളവർ (Pending)</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="max-height:360px;">
+          <table>
+            <thead><tr><th>Adm No</th><th>ക്ലാസ്</th><th>പേര്</th><th>രക്ഷിതാവ് & മൊബൈൽ</th><th>Family ID & തുക</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead>
+            <tbody id="sadrFeeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sadr Control 4: All Class Toppers (Std 1 to +2) -->
+      <div class="card">
+        <div class="card-title"><span class="ml">എല്ലാ ക്ലാസുകളിലെയും ടോപ്പേഴ്‌സ് (Std 1 to +2 Toppers)</span></div>
+        <div class="grid-3" id="sadrAllToppersGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. DYNAMIC ADMIN PANEL (Nizami123 / nizu321) -->
+  <section id="viewAdmin" class="container hidden">
+    <div class="card" style="background:linear-gradient(135deg, #1e1b4b, #0f172a); border-color:var(--gold);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="badge badge-gold">SUPER ADMIN CONTROL PANEL</span>
+          <h2 style="font-size:1.35rem; font-weight:800; margin-top:4px;">HASANIYYA - KURIYEDAM — Master Settings</h2>
+          <p class="ml" style="font-size:0.84rem; color:var(--text-muted);">ആപ്പിന്റെ പേര്, വർഷം, ലോഗോ, ഉസ്താദുമാർ, വിദ്യാർത്ഥികൾ, സ്കോർ റീസെറ്റ്, Google Sheets എന്നിവ നിയന്ത്രിക്കാം.</p>
+        </div>
+        <button class="btn btn-rose btn-sm" onclick="resetAllScoresModal()">🧹 Reset / Clear Scores</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('admTabGeneral', this)">സ്ഥാപനം & ലോഗോ</button>
+      <button class="tab-btn" onclick="switchAdminTab('admTabUstads', this)">ഉസ്താദുമാർ</button>
+      <button class="tab-btn" onclick="switchAdminTab('admTabStudents', this)">വിദ്യാർത്ഥികൾ (105) & പ്രൊമോഷൻ</button>
+      <button class="tab-btn" onclick="switchAdminTab('admTabRoutines', this)">ഡെയിലി റുട്ടീൻ (100 Pts)</button>
+      <button class="tab-btn" onclick="switchAdminTab('admTabSheets', this)">Google Sheets Sync</button>
+    </div>
+
+    <!-- Admin Tab 1: General & Logo -->
+    <div id="admTabGeneral" class="adm-tab">
+      <div class="card">
+        <div class="card-title"><span class="ml">മദ്രസയുടെ അടിസ്ഥാന വിവരങ്ങളും ലോഗോയും</span></div>
+        <div class="grid-2">
+          <div>
+            <label style="font-size:0.8rem;">Madrasa Name & Place</label>
+            <input type="text" id="admSetName" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem;">Register Number</label>
+            <input type="text" id="admSetReg" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem;">Academic Year</label>
+            <input type="text" id="admSetYear" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem;">Sadr Ustad GPay / UPI Number</label>
+            <input type="text" id="admSetUpi" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem;">Madrasa Logo URL (അല്ലെങ്കിൽ താഴെ ഫയൽ അപ്‌ലോഡ് ചെയ്യുക)</label>
+            <input type="text" id="admSetLogoUrl" placeholder="https://..." />
+          </div>
+          <div>
+            <label style="font-size:0.8rem;">Upload Logo Image (PNG/JPG)</label>
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" />
+          </div>
+        </div>
+        <button class="btn btn-emerald" style="margin-top:14px;" onclick="saveGeneralSettings()">സെറ്റിംഗ്സ് സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Admin Tab 2: Ustads -->
+    <div id="admTabUstads" class="adm-tab hidden">
+      <div class="card">
+        <div class="card-title"><span class="ml">ഉസ്താദുമാരുടെ ലിസ്റ്റ് & ലോഗിൻ നിയന്ത്രണം</span></div>
+        <div id="admUstadsList"></div>
+      </div>
+    </div>
+
+    <!-- Admin Tab 3: Students & Next Year Promotion -->
+    <div id="admTabStudents" class="adm-tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">വിദ്യാർത്ഥികളുടെ ലിസ്റ്റ് & ക്ലാസ് പ്രൊമോഷൻ</span>
+          <button class="btn btn-gold btn-sm" onclick="promoteAllStudents()">⬆️ അടുത്ത ക്ലാസിലേക്ക് പ്രൊമോട്ട് ചെയ്യുക</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <input type="text" id="admStudentSearch" placeholder="പേര് അല്ലെങ്കിൽ അഡ്മിഷൻ നമ്പർ തിരയുക..." oninput="renderAdminStudents()" />
+        </div>
+        <div class="table-wrap" style="max-height:380px;">
+          <table>
+            <thead><tr><th>Login ID</th><th>Std</th><th>പേര്</th><th>രക്ഷിതാവ്</th><th>മൊബൈൽ</th><th>Family ID</th></tr></thead>
+            <tbody id="admStudentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab 4: Daily Routine Editor -->
+    <div id="admTabRoutines" class="adm-tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">ഡെയിലി റുട്ടീൻ ഇനങ്ങളും പോയിന്റുകളും എഡിറ്റ് ചെയ്യുക (100 Points)</span>
+          <select id="admRoutineCatSelect" style="width:auto;" onchange="renderAdminRoutines()">
+            <option value="kids">കിഡ്സ് (Class 1–2)</option>
+            <option value="subjunior">സബ്-ജൂനിയർ (Class 3–4)</option>
+            <option value="junior">ജൂനിയർ (Class 5–7)</option>
+            <option value="senior">സീനിയർ (Class 8–10)</option>
+            <option value="supersenior">സൂപ്പർ സീനിയർ (+1 & +2)</option>
+          </select>
+        </div>
+        <div id="admRoutineItemsList"></div>
+        <div class="grid-3" style="margin-top:12px;">
+          <input type="text" id="admNewRoutineText" placeholder="പുതിയ റുട്ടീൻ ഇനം..." />
+          <input type="number" id="admNewRoutinePts" placeholder="പോയിന്റ് (ഉദാ: 10)" />
+          <button class="btn btn-primary" onclick="addAdminRoutineItem()">➕ ചേർക്കുക</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab 5: Google Sheets Sync -->
+    <div id="admTabSheets" class="adm-tab hidden">
+      <div class="card">
+        <div class="card-title"><span class="ml">Google Sheets Web App URL കണക്ഷൻ</span></div>
+        <p class="ml" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+          Google Sheet-ൽ <b>Code.gs</b> പേസ്റ്റ് ചെയ്ത് Web App ആയി Deploy ചെയ്ത ശേഷം ലഭിക്കുന്ന URL താഴെ നൽകുക:
+        </p>
+        <input type="text" id="admSheetsUrl" placeholder="https://script.google.com/macros/s/...../exec" />
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn btn-emerald" onclick="saveSheetsUrl()">URL സേവ് ചെയ്യുക</button>
+          <button class="btn btn-primary" onclick="syncNowToSheets()">🔄 ഇപ്പോൾ Google Sheet-ലേക്ക് Sync ചെയ്യുക</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="adminLoginModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:380px;">
+      <h3 class="ml" style="margin-bottom:12px;">അഡ്മിൻ ലോഗിൻ (Admin Access)</h3>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.8rem;">Username</label>
+        <input type="text" id="admUserInput" placeholder="Admin Username" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.8rem;">Password</label>
+        <input type="password" id="admPassInput" placeholder="Password" onkeydown="if(event.key==='Enter') verifyAdminLogin()" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('adminLoginModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="verifyAdminLogin()">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT VIEW / PRINT MODAL -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div id="receiptPrintArea" class="receipt-box">
+        <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:10px; margin-bottom:12px;">
+          <h2 id="recMadrasaName" style="font-size:1.2rem; color:#1e3a8a; font-weight:800;">HASANIYYA - KURIYEDAM</h2>
+          <p id="recMadrasaSub" style="font-size:0.8rem; color:#475569;">Reg No: 5656 | Official Fee Receipt</p>
+        </div>
+        <div id="recDetailsBody" style="font-size:0.9rem; line-height:1.8;"></div>
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #94a3b8; padding-top:10px;">
+          <span style="font-size:0.78rem; color:#475569;">Digital Verified Receipt</span>
+          <div style="text-align:right;">
+            <strong style="color:#059669; font-size:0.95rem;">✔ PAID & VERIFIED</strong><br/>
+            <span style="font-size:0.78rem; color:#1e3a8a;">Sadr Ustad: Abdul Hakeem Ahsani</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-ghost" onclick="closeModal('receiptModal')">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORE RESET MODAL -->
+  <div id="resetModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 class="ml" style="margin-bottom:10px; color:#fb7185;">🧹 സ്കോറുകൾ പൂജ്യത്തിലേക്ക് റീസെറ്റ് ചെയ്യുക</h3>
+      <p class="ml" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
+        എല്ലാ വിദ്യാർത്ഥികളുടെയും നിലവിലെ ഡെയിലി റുട്ടീൻ പോയിന്റുകൾ, പരീക്ഷാ മാർക്കുകൾ, സ്വഭാവ മാർക്കുകൾ, ക്വിസ് സ്കോറുകൾ എന്നിവ 0 ആക്കി മാറ്റണോ?
+      </p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('resetModal')">Cancel</button>
+        <button class="btn btn-rose" onclick="executeScoreReset()">അതെ, എല്ലാം 0 ആക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// 1. MASTER DATA: 105 STUDENTS, 5 USTADS, 12 CLASS SUBJECTS, 100-PT ROUTINES
+// ============================================================================
+
+const RAW_STUDENTS = [
+  [1,11,"A",296,"28-07-2015","1505656002","MUHAMMAD MINHAJ KP","ASHRAF KP","30-04-2010","M","9961377944","A-M"],
+  [2,10,"A",318,"18-07-2016","1605656005","SANA FATHIMA C","ABDUL LATHEEF","17-10-2009","F","9995894388","A-M"],
+  [3,11,"A",320,"18-07-2016","1605656018","FATHIMA MINHA PK","SAIDALAVI PK","11-11-2009","F","9961219123","A-M"],
+  [4,10,"A",332,"03-07-2017","1705656006","FATHIMA SANIYYA K","SHAREEF","28-11-2011","F","9895499225","A-M"],
+  [5,11,"A",333,"03-07-2017","1705656008","FATHIMA HANNA K","ANAS K","21-05-2010","F","9544585433","A-M"],
+  [6,11,"A",334,"03-07-2017","1705656007","FATHIMA MINHA K","SAVAD K","06-05-2010","F","9544585433","A-M"],
+  [7,12,"A",341,"04-07-2017","1705656016","FATHIMA NIYA C","ISMAIL","17-10-2008","F","9605530800","A-M"],
+  [8,9,"A",344,"09-07-2017","1705656005","MUHAMMED ASIR O","ABDUL GAFOOR O","26-05-2011","M","9847969969","A-M"],
+  [9,9,"A",353,"23-06-2018","1805656007","MUHAMMED JINAN E","ABDUL JALEEL E","10-09-2011","M","9847484581","A-M"],
+  [10,9,"A",355,"23-06-2018","1805656014","AMNA FATHIMA K","ABBAS K","27-10-2012","F","8129361172","A-M"],
+  [11,7,"A",357,"23-06-2018","1805656003","AYISHA FADIYA A","ABDUL SALAM","02-07-2013","F","8086852495","A-M"],
+  [12,9,"A",359,"26-08-2018","1805656013","RAISA K","ABDURAHIMAN K","20-12-2011","F","9037437773","A-M"],
+  [13,10,"A",360,"24-06-2018","1805656019","AFRA SALEH MV","SALIH MV","21-10-2010","F","9995888011","A-M"],
+  [14,8,"A",362,"24-06-2018","1805656010","MUHAMMED SHIFAS PK","MUNEER PK","21-07-2012","M","9847415759","A-M"],
+  [15,9,"A",363,"24-06-2018","1805656015","FATHIMA NAJA PK","ABDU SAMEER PK","26-01-2012","F","9747298847","A-M"],
+  [16,9,"A",365,"24-06-2018","1805656008","MUHAMMED MANHAL PK","SAIDALAVI PK","08-03-2012","M","9961219123","A-M"],
+  [17,11,"A",366,"25-06-2018","1805656021","MISNA MV","NOUSHAD MV","15-05-2009","F","9746575784","A-M"],
+  [18,8,"A",367,"25-06-2018","1805656001","MUHAMMAD SWALIH K","MUHAMMAD ASHRAF","24-09-2012","M","9847453252","A-M"],
+  [19,9,"A",368,"25-06-2018","1805656009","MUHAMMED NABHAN CP","NOUFAL CP","11-07-2012","M","9633434395","A-M"],
+  [20,7,"A",370,"25-06-2018","1805656023","NASHA MV","NOUSHAD","07-10-2012","F","9746575784","A-M"],
+  [21,9,"A",372,"26-08-2018","1805656016","NADHIYA NISHAJIR MV","NISHAJIR MV","21-05-2012","F","9526712171","A-M"],
+  [22,9,"A",376,"01-07-2018","1805656012","MUHAMMAD ASHFAQ MK","JUNAID MK","25-04-2012","M","9947669045","A-M"],
+  [23,9,"A",378,"03-07-2018","1805656017","FATHIMA NAJA A","IRSHAD SAQAFI A","11-03-2013","F","9539380248","A-M"],
+  [24,6,"A",384,"13-06-2019","1905656001","MUHAMMED RABEEL","MUHAMMED SHAFI","19-01-2014","M","9188849585","A-M"],
+  [25,8,"A",386,"13-06-2019","1905656011","FATHIMA DIRSA P","SHAMSUDHEEN","02-07-2013","F","9995270526","A-M"],
+  [26,7,"A",387,"13-06-2019","1905656017","FATHIMA DHIYA K","SHAKHIR","14-09-2012","F","8547904297","A-M"],
+  [27,12,"A",388,"13-06-2019","1905656021","AYSHA RAJAH .TP","RAHMATHULLA","11-05-2008","F","9746047371","A-M"],
+  [28,8,"A",389,"13-06-2019","1905656012","FATHIMA SHANHA K","SAVAD","21-07-2013","F","9544585433","A-M"],
+  [29,8,"A",390,"13-06-2019","1905656013","FATHIMA SHIFANA K","MUHAMMAD MANSOOR","09-09-2013","F","9605459706","A-M"],
+  [30,7,"A",392,"15-06-2019","1905656015","AYISHA MINHA MP","MUHAMMAD SWADHIQ","21-12-2014","F","9947992999","A-M"],
+  [31,8,"A",394,"16-06-2019","1905656007","MUHAMMED YASEEN PK","SIDHEEQ","25-06-2012","M","9526072415","A-M"],
+  [32,7,"A",395,"16-06-2019","1905656008","MUHAMMAD SAHAL E","MUSTHAFA E","31-01-2013","M","9961689135","A-M"],
+  [33,7,"A",400,"19-06-2019","1905656009","MUHAMMAD AMEEN E","MUHAMMAD SHAFI","20-11-2013","M","9995464572","A-M"],
+  [34,12,"A",402,"10-07-2019","1905656023","KHADEEJA HANNA P","ABOOBAKAR","11-10-2009","F","9895305620","A-M"],
+  [35,9,"A",405,"27-11-2019","1905656019","MUHAMMAD SHAHEED K","SAIDALAVI","23-07-2012","M","9744372098","A-M"],
+  [36,6,"A",413,"04-06-2020","2005656003","FATIMA SHAMNA","MUHAMMAD MANSOOR","26-05-2015","F","9747006705","A-M"],
+  [37,6,"A",415,"04-06-2020","2005656004","FATHIMA RANA","NIZAR","23-09-2014","F","9656482990","A-M"],
+  [38,5,"A",421,"01-06-2021","2105656007","MUHAMMAD RABEEH K","MUHAMMAD SHAREEF","20-07-2015","M","8547967140","A-M"],
+  [39,6,"A",423,"01-06-2021","2105656008","HAMDA AYISHA NP","MUHAMMAD MUSTHAFA","19-07-2014","F","9048923110","A-M"],
+  [40,6,"A",424,"01-06-2021","2105656009","AMEENA RIFA","ABOOBAKKER","26-10-2014","F","9895305620","A-M"],
+  [41,5,"A",425,"01-06-2021","2105656022","ZAHRA SHAZA K","ASLAM","24-11-2014","F","9747924165","A-M"],
+  [42,6,"A",426,"01-06-2021","2105656011","NIYA FATHIMA K","ABBAS","25-11-2015","F","8129361172","A-M"],
+  [43,4,"A",427,"01-06-2021","2105656012","AYISHA SHAHADIYA K","SHOUKKATHALI","15-06-2015","F","9539086179","A-M"],
+  [44,6,"A",428,"01-06-2021","2105656013","SHEDHA FATHIMA O","MUNEER SALAM","27-04-2015","F","8086710988","A-M"],
+  [45,7,"A",429,"01-06-2021","2105656004","MUHAMMAD FAYIZ A","MUHAMMADALI","17-03-2014","M","9846682705","A-M"],
+  [46,5,"A",432,"02-06-2021","2105656027","RIYA JABIN T","MUHAMMED RAMSHI T","08-07-2016","F","8129331802","A-M"],
+  [47,6,"A",434,"02-06-2021","2105656017","MUHAMMAD NAEEM E","NAVAS E","20-06-2015","M","8078922559","A-M"],
+  [48,10,"A",437,"03-06-2021","2105656003","FATHIMA FARSANA P","ENNIKOYA P","17-03-2011","F","9961969441","A-M"],
+  [49,5,"A",439,"03-06-2021","2105656020","MUHAMMAD SAHAD P","ZUBAIR","12-06-2016","M","9605700558","A-M"],
+  [50,6,"A",443,"12-06-2021","2105656024","FATHIMA NAJA P","NOUFAL","03-04-2015","F","8589060263","A-M"],
+  [51,8,"A",445,"24-11-2021","2105656025","SANHA FATHIMA C","MUNEER C","28-11-2012","F","7510718087","A-M"],
+  [52,5,"A",447,"11-05-2022","2205656002","MUHAMMAD AFLAH A","MUHAMMAD ASLAM A","29-09-2016","M","9745274380","A-M"],
+  [53,4,"A",448,"11-05-2022","2205656017","MUHAMMED RABEEH A","MUHAMMED ALI","18-08-2017","M","9846682705","A-M"],
+  [54,5,"A",450,"11-05-2022","2205656005","FATHIMA V","ABDUL GAFOOR V","02-11-2016","F","8594028852","A-M"],
+  [55,5,"A",451,"11-05-2022","2205656006","FATHIMA LIYA A","ANDUL JALEEL A","17-03-2016","F","9048542142","A-M"],
+  [56,5,"A",452,"11-05-2022","2205656007","MUHAMMED RABEEH A","FAISAL A","16-12-2016","M","9961955908","A-M"],
+  [57,4,"A",453,"11-05-2022","2205656008","MUHAMMED HISHAM MP","MUHAMMED SADIQ MP","05-09-2016","M","9947992999","A-M"],
+  [58,5,"A",454,"11-05-2022","2205656009","HADI ZAMAN KV","JAMSHEER KV","16-07-2015","M","9048167621","A-M"],
+  [59,8,"A",465,"04-07-2023","2305656012","HADIL FARHAN K","SHOUKATHALI","12-07-2010","M","6282835217","A-"],
+  [60,3,"A",467,"01-05-2023","2305656002","MUHAMMED AFLAH MK","JUNAID","31-08-2017","M","9847789045","A-M"],
+  [61,3,"A",468,"01-05-2023","2305656013","MUHAMMED BISHR K","MUHAMMED SHAFI","13-10-2017","M","9188849585","A-M"],
+  [62,3,"A",469,"15-02-2023","2305656001","MUHAMMED HIDASH CP","NOUFAL","10-03-2023","M","7012310315","A-M"],
+  [63,4,"A",470,"01-05-2023","2305656004","MUHAMMED NADRAN MV","NOUSHAD","31-10-2016","M","9746573784","A-M"],
+  [64,3,"A",472,"07-05-2023","2305656005","MUHAMMED HAMDAN","HARIS","15-10-2023","M","9778530938","A-M"],
+  [65,4,"A",473,"01-05-2023","2305656003","FATHIMA RAJIHA TP","REHMATHULLA","17-08-2017","F","8606618070","A-M"],
+  [66,4,"A",474,"01-05-2023","2305656006","AYISHA SANHA PK","SAIDALAVI","04-11-2017","F","8606006313","A-M"],
+  [67,4,"A",475,"01-05-2023","2305656008","MINHA FATHIMA P","ASIF","11-12-2017","F","9847992234","A-M"],
+  [68,7,"A",476,"14-05-2023","2305656015","RABIATHUL ADAVIYYA U","MAMUKOYA","29-08-2012","F","9567981010","A-M"],
+  [69,3,"A",480,"20-04-2024","2405656014","MUHAMMED AYMEN K","ANAS K","23-10-2018","M","9847340534","A-M"],
+  [70,3,"A",481,"20-04-2024","2405656003","MUHAMMED MUSTHAFA K","SAVAD K","02-07-2018","M","9947978257","A-M"],
+  [71,3,"A",482,"20-04-2024","2405656004","MUHAMMED BILAL M","ASHRAF M","08-04-2017","M","9074827994","A-M"],
+  [72,4,"A",483,"20-04-2024","2405656015","FATHIMA YOUMNA E","YUNUS SALEEM E","28-11-2017","F","9020199200","A-M"],
+  [73,4,"A",485,"20-04-2024","2405656013","MUHAMMAD NAHZAN KA","NAVAS","06-02-2018","M","9020199200","A-M"],
+  [74,3,"A",487,"20-04-2024","2405656006","MUHAMMED NAFIH K","KOYA K","01-01-2017","M","9037855300","A-M"],
+  [75,3,"A",489,"20-04-2024","2405656007","HUDA MARIYAM NP","MUHAMMED MUSTHAFA NP","09-05-2017","F","9999999999","A-M"],
+  [76,3,"A",490,"20-04-2024","2405656008","ZIYA MEHARIN T","MUHAMMED RAMSHI T","10-10-2017","F","9947978257","A-M"],
+  [77,6,"A",491,"21-04-2024","2405656021","HANNA FATHIMA KP","ABDUL RAZAK","12-07-2012","F","9188657380","A-M"],
+  [78,3,"A",495,"02-06-2024","2405656005","FATHIMA SAHIYA P","MUHAMMED SHAFEEQ P","13-05-2018","F","9061100730","A-M"],
+  [79,2,"A",498,"09-04-2025","2505656001","MUHAMMED SHAYAN.P","SHAMSUDHEEN","13-08-2018","M","9995270526","A-M"],
+  [80,2,"A",499,"09-04-2025","2505656002","AYISHA HANNA.A","SAMEER.A","12-05-2019","F","9995392168","A-M"],
+  [81,1,"A",500,"09-04-2025","2505656003","AYISHA AZMIN.P","ASIF.P","27-02-2020","F","9847992234","A-M"],
+  [82,2,"A",503,"09-04-2025","2505656006","AYISHA HANNA P","MUHAMMAD SHAFEEQ","18-06-2020","F","9526951000","A-M"],
+  [83,1,"A",504,"09-04-2025","2505656007","AMEEN MUHAMMED NP","MUHAMMAD MUSTHAFA NP","12-09-2019","M","9895492310","A-M"],
+  [84,1,"A",505,"09-04-2025","2505656008","FATHIMA RIYA ADUMARI","ABDUL JALEEL A","20-10-2018","F","9048542142","A-M"],
+  [85,3,"A",507,"09-04-2025","2505656010","FATHIMA NASHA PK","ABDUL SAMEER PK","20-09-2018","F","7560998847","A-M"],
+  [86,6,"A",510,"09-04-2025","2505656013","AYISHA SHAHANA UK","ABDUSSALAM","28-06-2013","F","8129229279","A-M"],
+  [87,2,"A",512,"16-04-2025","2505656015","FATHIMA NADA A","IRSHAD SAQUAFI","06-04-2018","F","9539380248","A-M"],
+  [88,1,"A",515,"10-05-2025","2505656018","AFTHAB ALI","FAYIZ ALI","13-11-2018","M","9947582261","A-M"],
+  [89,8,"A",519,"09-04-2025","2505656020","FATHIMA SANIYYA TP","ZUBAIR","08-10-2013","F","9961664066","A-M"],
+  [90,5,"A",520,"09-04-2025","2505656021","SANHA FATHIMA TP","ZUBAIR","21-09-2016","F","9961664066","A-M"],
+  [91,1,"A",521,"28-03-2026","2605656001","MUHAMMED ARSAN K","ABBAS","22-02-2020","M","8129361172","A-M"],
+  [92,1,"A",522,"28-03-2026","2605656002","MUHAMMAD ZAYAN KP","MUHAMMAD SHARJAN KP","17-02-2019","M","8589823243","A-M"],
+  [93,1,"A",523,"28-03-2026","2605656003","MUHAMMAD HYZIN C","NOUSHAD","28-05-2019","M","9072404030","A-M"],
+  [94,1,"A",524,"28-03-2026","2605656004","AYISHA MEHRA PK","SAITHALAVI","22-09-2020","F","8606006313","A-M"],
+  [95,1,"A",525,"28-03-2026","2605656005","MUHAMMAD SHAMMAS C","MUNEER C","28-05-2019","M","9961187630","A-M"],
+  [96,1,"A",526,"29-03-2026","2605656006","MUHAMMAD HAIZAM CP","NOUFAL","30-04-2020","M","9633434395","A-M"],
+  [97,1,"A",527,"29-03-2026","2605656007","AYISHA RINZA K","SHAKIR","07-08-2020","F","8547904297","A-M"],
+  [98,1,"A",528,"29-03-2026","2605656008","SHEZA MARIYAM K","MUHAMMAD UVAIS","02-03-2020","F","9746766659","A-M"],
+  [99,1,"A",529,"04-04-2026","2605656009","MUHAMMAD HASHIM MP","MUHAMMAD SADIQ","17-04-2020","M","8590929306","A-M"],
+  [100,3,"A",531,"06-04-2026","2605656010","FATHIMA LEFA NV","RAMEES","26-12-2014","F","9961262216","A-M"],
+  [101,3,"A",532,"06-04-2026","2605656011","IZZA MARIYAM NV","RAMEES","26-12-2014","F","7559905238","A-M"],
+  [102,1,"A",533,"19-04-2024","2405656012","MEHNA AZRIN PP","ANAS VAHID","19-07-2020","F","7356633764","A-M"],
+  [103,2,"A",534,"09-05-2026","2605656012","MUHAMMED ZIYAN K","RASHID","23-07-2018","M","7034464549","A-M"],
+  [104,9,"A",535,"02-06-2026","2605656013","MUHAMMED MUFLIH A","MUHAMMED ASHRAF","17-09-2011","M","9847358302","A-M"],
+  [105,1,"A",536,"02-06-2026","2605656014","MOHAMMED FAIZAN K","SHOUKHATHALI","06-11-2019","M","9539086179","A-M"]
+];
+
+const DEFAULT_USTADS = [
+  { loginId: "HAK321", name: "Abdul Hakeem Ahsani Puthuppadam", role: "Sadr Ustad", mobile: "9605967226", classes: [1, 10, 12] },
+  { loginId: "SHA321", name: "Muhammed Sha Ahsani Mundamparamb", role: "Ustad", mobile: "8075673155", classes: [5, 9, 11] },
+  { loginId: "SAQ321", name: "Navas Saqafi Kodiyathur", role: "Ustad", mobile: "9946227656", classes: [2, 8] },
+  { loginId: "NIZ321", name: "Muhammed Ramees Nizami Avilora", role: "Ustad", mobile: "7510733537", classes: [3, 6] },
+  { loginId: "BAQ321", name: "Abdul Qadir Baqavi Karippur", role: "Ustad", mobile: "9847499760", classes: [4, 7] }
+];
+
+const CLASS_SUBJECTS = {
+  1: ["തഫ്ഹീമുൽ ഖിറാഅഃ (تفهيم القراءة)", "അൽകിതാബഃ (الكتابة)", "ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)"],
+  2: ["ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)", "അൽകിതാബഃ (الكتابة)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)"],
+  3: ["അഹ്കാമുൽ ഇസ്‌ലാം (أحكام الإسلام)", "ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)"],
+  4: ["അഹ്കാമുൽ ഇസ്‌ലാം (أحكام الإسلام)", "ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)"],
+  5: ["അഹ്കാമുൽ ഇസ്‌ലാം (أحكام الإسلام)", "ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "തജ്‌വീദ് (تجويد)"],
+  6: ["താരീഖുൽ ഇസ്‌ലാം (تاريخ الإسلام)", "തസ്കിയത്തുൽ വിൽദാൻ (تزكية الولدان)", "അൽഫിഖ്ഹുൽ ഇസ്‌ലാമി (الفقه الإسلامي)", "ദുറൂസുൽ അഖാഇദ് (دروس العقائد)", "തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)"],
+  7: ["താരീഖുൽ ഇസ്‌ലാം (تاريخ الإسلام)", "തസ്കിയത്തുൽ വിൽദാൻ (تزكية الولدان)", "അൽഫിഖ്ഹുൽ ഇസ്‌ലാമി (الفقه الإسلامي)", "ദുറൂസുൽ അഖാഇദ് (دروس العقائد)", "തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)"],
+  8: ["ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)", "തസ്കിയത്തുൽ വിൽദാൻ (تزكية الولدان)", "അൽഫിഖ്ഹുൽ ഇസ്‌ലാമി (الفقه الإسلامي)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)"],
+  9: ["അന്നഹ്‌വ് (النحو)", "അത്തസ്കിയഃ (التزكية)", "അത്താരീഖ് (التاريخ)", "അൽഫിഖ്ഹ് (الفقه)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)"],
+  10: ["അന്നഹ്‌വ് (النحو)", "അത്തസ്കിയഃ (التزكية)", "അത്താരീഖ് (التاريخ)", "അൽഫിഖ്ഹ് (الفقه)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)"],
+  11: ["ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)", "ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)"],
+  12: ["മആലിമുത്തുല്ലാബ് (معالم الطلاب)", "അത്തസ്വവ്വുഫ് (التصوف)", "അത്തഫ്സീർ (التفسير)", "തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)"]
+};
+
+const DEFAULT_TIMETABLES = {
+  3: {
+    "തിങ്കൾ (Monday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)"],
+    "ചൊവ്വ (Tuesday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)"],
+    "ബുധൻ (Wednesday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)"],
+    "വ്യാഴം (Thursday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "അഹ്കാമുൽ ഇസ്‌ലാം (أحكام الإسلام)"],
+    "ശനി (Saturday)": ["തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)", "അഹ്കാമുൽ ഇസ്‌ലാം (أحكام الإسلام)"],
+    "ഞായർ (Sunday)": ["ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "ദുറൂസുൽ ഇസ്‌ലാം (دروس الإسلام)"]
+  },
+  6: {
+    "തിങ്കൾ (Monday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "ദുറൂസുൽ അഖാഇദ് (دروس العقائد)"],
+    "ചൊവ്വ (Tuesday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "താരീഖുൽ ഇസ്‌ലാം (تاريخ الإسلام)"],
+    "ബുധൻ (Wednesday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "അൽഫിഖ്ഹുൽ ഇസ്‌ലാമി (الفقه الإسلامي)"],
+    "വ്യാഴം (Thursday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "തജ്‌വീദുൽ ഖുർആൻ (تجويد القرآن)"],
+    "ശനി (Saturday)": ["ഹിഫ്ളുൽ ഖുർആൻ (حفظ القرآن)", "അൽഫിഖ്ഹുൽ ഇസ്‌ലാമി (الفقه الإسلامي)"],
+    "ഞായർ (Sunday)": ["തിലാവത്തുൽ ഖുർആൻ (تلاوة القرآن)", "തസ്കിയത്തുൽ വിൽദാൻ (تزكية الولدان)"]
+  }
+};
+
+// Exact 100-point calibrated routines per category
+const DEFAULT_ROUTINES = {
+  kids: [
+    { id: "k1", text: "സുബ്ഹി നിസ്കാരം", pts: 10 },
+    { id: "k2", text: "ളുഹ്ർ നിസ്കാരം", pts: 10 },
+    { id: "k3", text: "അസർ നിസ്കാരം", pts: 10 },
+    { id: "k4", text: "മഗ്‌രിബ് നിസ്കാരം", pts: 10 },
+    { id: "k5", text: "ഇശാ നിസ്കാരം", pts: 10 },
+    { id: "k6", text: "ഉമ്മയോടും ഉപ്പയോടും മുതിർന്നവരോടും സലാം പറഞ്ഞു", pts: 15 },
+    { id: "k7", text: "മുതിർന്നവരെ സഹായിച്ചു / അനുസരിച്ചു", pts: 10 },
+    { id: "k8", text: "മദ്രസ പാഠങ്ങൾ വീട്ടിൽ വായിച്ചു (15 മിനിറ്റ്)", pts: 15 },
+    { id: "k9", text: "വർക്കുകൾ എഴുതി", pts: 10 }
+  ],
+  subjunior: [
+    { id: "sj1", text: "സുബ്ഹി നിസ്കാരം", pts: 10 },
+    { id: "sj2", text: "ളുഹ്ർ നിസ്കാരം", pts: 10 },
+    { id: "sj3", text: "അസർ നിസ്കാരം", pts: 10 },
+    { id: "sj4", text: "മഗ്‌രിബ് നിസ്കാരം", pts: 10 },
+    { id: "sj5", text: "ഇശാ നിസ്കാരം", pts: 10 },
+    { id: "sj6", text: "ഉമ്മയോടും ഉപ്പയോടും സലാം പറഞ്ഞു", pts: 15 },
+    { id: "sj7", text: "മുതിർന്നവരെ സഹായിച്ചു / അനുസരിച്ചു", pts: 15 },
+    { id: "sj8", text: "മദ്രസ പാഠങ്ങൾ വീട്ടിൽ വായിച്ചു & എഴുതി", pts: 20 }
+  ],
+  junior: [
+    { id: "j1", text: "സുബ്ഹി നിസ്കാരം", pts: 10 },
+    { id: "j2", text: "ളുഹ്ർ നിസ്കാരം", pts: 10 },
+    { id: "j3", text: "അസർ നിസ്കാരം", pts: 10 },
+    { id: "j4", text: "മഗ്‌രിബ് നിസ്കാരം", pts: 10 },
+    { id: "j5", text: "ഇശാ നിസ്കാരം", pts: 10 },
+    { id: "j6", text: "ഖുർആൻ പാരായണം (കുറഞ്ഞത് 1 പേജ്)", pts: 10 },
+    { id: "j7", text: "മദ്രസ പഠനം & ഹോംവർക്ക് ചെയ്തു", pts: 10 },
+    { id: "j8", text: "ഉമ്മയെ സഹായിച്ചു", pts: 10 },
+    { id: "j9", text: "ഉറങ്ങുന്നതിന് മുൻപുള്ള ദിക്റുകൾ ചൊല്ലി", pts: 10 },
+    { id: "j10", text: "സൂറത്തുൽ മുൽക് പാരായണം ചെയ്തു", pts: 10 }
+  ],
+  senior: [
+    { id: "s1", text: "തഹജ്ജുദ് നിസ്കാരം", pts: 10 },
+    { id: "s2", text: "സുബ്ഹി നിസ്കാരം", pts: 10 },
+    { id: "s3", text: "ളുഹ്ർ നിസ്കാരം", pts: 10 },
+    { id: "s4", text: "അസർ നിസ്കാരം", pts: 10 },
+    { id: "s5", text: "മഗ്‌രിബ് നിസ്കാരം", pts: 10 },
+    { id: "s6", text: "ഇശാ നിസ്കാരം", pts: 10 },
+    { id: "s7", text: "റവാത്തിബ് സുന്നത്തുകൾ", pts: 10 },
+    { id: "s8", text: "യാസീൻ & ഖുർആൻ പാരായണം", pts: 10 },
+    { id: "s9", text: "സ്കൂൾ - മദ്രസ പഠനങ്ങൾ & ഹദ്ദാദ്", pts: 10 },
+    { id: "s10", text: "അനാവശ്യ മൊബൈൽ ഉപയോഗം ഒഴിവാക്കി", pts: 10 }
+  ],
+  supersenior: [
+    { id: "ss1", text: "തഹജ്ജുദ് നിസ്കാരം", pts: 10 },
+    { id: "ss2", text: "സുബ്ഹി നിസ്കാരം (ജമാഅത്ത്)", pts: 10 },
+    { id: "ss3", text: "ളുഹ്ർ നിസ്കാരം (ജമാഅത്ത്)", pts: 10 },
+    { id: "ss4", text: "അസർ നിസ്കാരം (ജമാഅത്ത്)", pts: 10 },
+    { id: "ss5", text: "മഗ്‌രിബ് നിസ്കാരം (ജമാഅത്ത്)", pts: 10 },
+    { id: "ss6", text: "ഇശാ നിസ്കാരം (ജമാഅത്ത്)", pts: 10 },
+    { id: "ss7", text: "ളുഹാ സുന്നത്ത് നിസ്കാരം", pts: 10 },
+    { id: "ss8", text: "ഖുർആൻ പാരായണം & പുസ്തക വായന", pts: 10 },
+    { id: "ss9", text: "വീട്ടിലെ ഉത്തരവാദിത്തങ്ങൾ നിർവ്വഹിച്ചു", pts: 10 },
+    { id: "ss10", text: "സ്ക്രീൻ ടൈം കുറച്ചു", pts: 10 }
+  ]
+};
+
+// ============================================================================
+// 2. STATE INITIALIZATION (Zero Clean Slate + Auto Sibling Family ID Grouping)
+// ============================================================================
+
+const STORAGE_KEY = "HASANIYYA_KURIYEDAM_2026_V2";
+
+function buildInitialStudents() {
+  // Group siblings by mobile number (ignoring placeholder 9999999999)
+  const phoneMap = {};
+  let famCounter = 1;
+  RAW_STUDENTS.forEach(r => {
+    const mob = r[10];
+    if (mob && mob !== "9999999999") {
+      if (!phoneMap[mob]) phoneMap[mob] = [];
+      phoneMap[mob].push(r[3]);
+    }
+  });
+
+  const admToFam = {};
+  Object.entries(phoneMap).forEach(([mob, adms]) => {
+    const fid = "FAM-" + String(famCounter++).padStart(2, "0");
+    adms.forEach(a => admToFam[a] = fid);
+  });
+
+  return RAW_STUDENTS.map(r => ({
+    sl: r[0], std: r[1], div: r[2], admNo: r[3], admDate: r[4], regNo: r[5],
+    name: r[6], father: r[7], dob: r[8], gender: r[9], mobile: r[10], lm: r[11],
+    loginId: "HS" + r[3],
+    familyId: admToFam[r[3]] || ("FAM-S" + r[3]),
+    routineScore: 0,
+    quizScore: 0,
+    marksScore: 0,
+    conductScore: 0
+  }));
+}
+
+function getDefaultState() {
+  return {
+    settings: {
+      madrasaName: "HASANIYYA - KURIYEDAM",
+      regNo: "5656",
+      year: "2026",
+      upiNumber: "9605967226",
+      logoUrl: "",
+      sheetsUrl: ""
+    },
+    ustads: DEFAULT_USTADS,
+    students: buildInitialStudents(),
+    routines: DEFAULT_ROUTINES,
+    timetables: DEFAULT_TIMETABLES,
+    classExamFees: { 1: 50, 2: 50, 3: 60, 4: 60, 5: 75, 6: 75, 7: 100, 8: 100, 9: 120, 10: 150, 11: 150, 12: 150 },
+    customFunds: [
+      { id: "FND-1", title: "മദ്രസ കലണ്ടർ 2026", amount: 50 },
+      { id: "FND-2", title: "പാഠപുസ്തക ഫണ്ട്", amount: 150 }
+    ],
+    fundEntries: [],      // { id, date, fundId, fundTitle, std, admNo, studentName, amount, status, collectedBy }
+    monthlyFees: [],      // { receiptNo, date, month, familyId, studentNames, admNos, amount, txnId, status, verifiedBy }
+    examFees: [],         // { receiptNo, date, examName, std, admNo, studentName, amount, txnId, status }
+    attendance: {},       // { "YYYY-MM-DD_STD": { admNo: "P"|"A" } }
+    lessons: [],          // { id, date, std, subject, topic, hw, updatedBy }
+    marks: [],            // { id, examType, date, std, admNo, studentName, subject, maxMarks, scoredMarks }
+    conduct: [],          // { month, std, admNo, behavior, dress, discipline, total }
+    quizzes: [],          // { id, std, title, timer, questions: [{q, opts, ans}], createdBy }
+    quizSubmissions: {},  // { "quizId_admNo": { score, total, locked } }
+    routineLogs: {}       // { "YYYY-MM-DD_admNo": ["k1", "k2"] }
+  };
+}
+
+let STATE = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || getDefaultState();
+let CURRENT_USER = null; // { role: 'student'|'ustad'|'admin', data }
+let quizTimerInterval = null;
+
+function saveState(syncRemote = true) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+  applyBranding();
+  if (syncRemote && STATE.settings.sheetsUrl) {
+    syncNowToSheets(true);
+  }
+}
+
+function applyBranding() {
+  const s = STATE.settings;
+  document.getElementById("hdrMadrasaName").textContent = s.madrasaName;
+  document.getElementById("hdrMadrasaSub").textContent = `Reg No: ${s.regNo} | Academic Year: ${s.year}`;
+  document.getElementById("loginTitle").textContent = s.madrasaName;
+  document.getElementById("loginSub").textContent = `Reg No: ${s.regNo} • Year: ${s.year}`;
+  document.getElementById("recMadrasaName").textContent = s.madrasaName;
+  document.getElementById("recMadrasaSub").textContent = `Reg No: ${s.regNo} | Official Fee Receipt`;
+
+  const logoHtml = s.logoUrl ? `<img src="${s.logoUrl}" alt="Logo"/>` : s.madrasaName.charAt(0);
+  document.getElementById("hdrLogoBox").innerHTML = logoHtml;
+  document.getElementById("loginLogoBox").innerHTML = logoHtml;
+}
+
+function stdLabel(std) {
+  if (std == 11) return "Plus One (+1)";
+  if (std == 12) return "Plus Two (+2)";
+  return "Class " + std;
+}
+
+// ============================================================================
+// 3. AUTHENTICATION (Clean Official Login)
+// ============================================================================
+
+function handleLogin() {
+  const raw = document.getElementById("loginIdInput").value.trim().toUpperCase();
+  const errEl = document.getElementById("loginError");
+  errEl.style.display = "none";
+
+  if (!raw) {
+    errEl.textContent = "ദയവായി നിങ്ങളുടെ Login ID നൽകുക.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  // Check Ustad
+  const ustad = STATE.ustads.find(u => u.loginId.toUpperCase() === raw);
+  if (ustad) {
+    CURRENT_USER = { role: "ustad", data: ustad };
+    showPortal("viewUstad");
+    initUstadPortal();
+    return;
+  }
+
+  // Check Student (accepts HS296 or 296)
+  const student = STATE.students.find(st => st.loginId.toUpperCase() === raw || String(st.admNo) === raw);
+  if (student) {
+    CURRENT_USER = { role: "student", data: student };
+    showPortal("viewStudent");
+    initStudentPortal();
+    return;
+  }
+
+  errEl.textContent = "നൽകിയ Login ID ശരിയല്ല. ദയവായി വീണ്ടും പരിശോധിക്കുക.";
+  errEl.style.display = "block";
+}
+
+function openAdminLogin() {
+  document.getElementById("adminLoginModal").classList.add("open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function verifyAdminLogin() {
+  const u = document.getElementById("admUserInput").value.trim();
+  const p = document.getElementById("admPassInput").value.trim();
+  if (u === "Nizami123" && p === "nizu321") {
+    closeModal("adminLoginModal");
+    CURRENT_USER = { role: "admin" };
+    showPortal("viewAdmin");
+    initAdminPortal();
+  } else {
+    alert("അഡ്മിൻ Username അല്ലെങ്കിൽ Password തെറ്റാണ്!");
+  }
+}
+
+function showPortal(viewId) {
+  ["viewLogin", "viewStudent", "viewUstad", "viewAdmin"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", id !== viewId);
+  });
+  document.getElementById("btnLogout").classList.toggle("hidden", viewId === "viewLogin");
+  document.getElementById("btnAdminModal").classList.toggle("hidden", viewId !== "viewLogin");
+}
+
+function logout() {
+  if (quizTimerInterval) clearInterval(quizTimerInterval);
+  CURRENT_USER = null;
+  document.getElementById("loginIdInput").value = "";
+  showPortal("viewLogin");
+}
+
+// ============================================================================
+// 4. STUDENT PORTAL LOGIC
+// ============================================================================
+
+function getRoutineCategory(std) {
+  if (std <= 2) return { key: "kids", label: "കിഡ്സ് വിഭാഗം (Class 1–2)" };
+  if (std <= 4) return { key: "subjunior", label: "സബ്-ജൂനിയർ (Class 3–4)" };
+  if (std <= 7) return { key: "junior", label: "ജൂനിയർ (Class 5–7)" };
+  if (std <= 10) return { key: "senior", label: "സീനിയർ (Class 8–10)" };
+  return { key: "supersenior", label: "സൂപ്പർ സീനിയർ (+1 & +2)" };
+}
+
+function computeStudentTotals(admNo) {
+  const st = STATE.students.find(s => s.admNo === admNo);
+  if (!st) return { routine: 0, monthly: 0 };
+
+  let routineTotal = 0;
+  Object.entries(STATE.routineLogs).forEach(([key, checkedIds]) => {
+    if (key.endsWith("_" + admNo)) {
+      const cat = getRoutineCategory(st.std).key;
+      const items = STATE.routines[cat] || [];
+      checkedIds.forEach(cid => {
+        const found = items.find(i => i.id === cid);
+        if (found) routineTotal += Number(found.pts || 0);
+      });
+    }
+  });
+
+  // Monthly champion score = marks + conduct + quiz
+  let marksTotal = 0;
+  STATE.marks.filter(m => m.admNo === admNo).forEach(m => marksTotal += Number(m.scoredMarks || 0));
+
+  let conductTotal = 0;
+  STATE.conduct.filter(c => c.admNo === admNo).forEach(c => conductTotal += Number(c.total || 0));
+
+  let quizTotal = 0;
+  Object.entries(STATE.quizSubmissions).forEach(([k, sub]) => {
+    if (k.endsWith("_" + admNo)) quizTotal += Number(sub.score || 0) * 10;
+  });
+
+  return { routine: routineTotal, monthly: marksTotal + conductTotal + quizTotal };
+}
+
+function getClassRank(student) {
+  const classmates = STATE.students.filter(s => s.std === student.std).map(s => ({
+    admNo: s.admNo,
+    score: computeStudentTotals(s.admNo).monthly + computeStudentTotals(s.admNo).routine
+  }));
+  classmates.sort((a, b) => b.score - a.score);
+  const idx = classmates.findIndex(c => c.admNo === student.admNo);
+  return { rank: idx + 1, total: classmates.length };
+}
+
+function initStudentPortal() {
+  const st = CURRENT_USER.data;
+  const totals = computeStudentTotals(st.admNo);
+  const rankInfo = getClassRank(st);
+
+  document.getElementById("stClassBadge").textContent = `${stdLabel(st.std)} - ${st.div}`;
+  document.getElementById("stRankBadge").textContent = `Class Rank: #${rankInfo.rank} / ${rankInfo.total}`;
+  document.getElementById("stName").textContent = st.name;
+  document.getElementById("stMeta").textContent = `ID: ${st.loginId} | Adm No: ${st.admNo} | Reg No: ${st.regNo} | Father: ${st.father}`;
+  document.getElementById("stRoutinePts").textContent = totals.routine;
+  document.getElementById("stMonthlyPts").textContent = totals.monthly;
+
+  renderStudentRoutine();
+  renderStudentFees();
+  renderStudentTimetableAndLessons();
+  renderStudentQuiz();
+  renderStudentProgress();
+}
+
+function switchStudentTab(tabId, btn) {
+  document.querySelectorAll(".st-tab").forEach(el => el.classList.add("hidden"));
+  document.getElementById(tabId).classList.remove("hidden");
+  btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function renderStudentRoutine() {
+  const st = CURRENT_USER.data;
+  const cat = getRoutineCategory(st.std);
+  const items = STATE.routines[cat.key] || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const logKey = `${today}_${st.admNo}`;
+  const checked = STATE.routineLogs[logKey] || [];
+
+  document.getElementById("stRoutineCatTitle").textContent = `${cat.label} — ഇന്നത്തെ ഡെയിലി റുട്ടീൻ`;
+  const listEl = document.getElementById("stRoutineList");
+  let todayPts = 0;
+
+  listEl.innerHTML = items.map(item => {
+    const isChecked = checked.includes(item.id);
+    if (isChecked) todayPts += Number(item.pts);
+    return `
+      <label class="routine-item ${isChecked ? 'checked' : ''}">
+        <span style="display:flex; align-items:center; gap:10px;">
+          <input type="checkbox" style="width:18px; height:18px;" value="${item.id}" ${isChecked ? 'checked' : ''} onchange="toggleRoutineCheckbox(this)" />
+          <span class="ml">${item.text}</span>
+        </span>
+        <span class="badge badge-gold">+${item.pts} pts</span>
+      </label>
+    `;
+  }).join("");
+
+  document.getElementById("stTodayRoutineScore").textContent = `ഇന്ന്: ${todayPts} / 100`;
+}
+
+function toggleRoutineCheckbox(cb) {
+  cb.closest(".routine-item").classList.toggle("checked", cb.checked);
+}
+
+function saveStudentRoutine() {
+  const st = CURRENT_USER.data;
+  const today = new Date().toISOString().slice(0, 10);
+  const logKey = `${today}_${st.admNo}`;
+  const checkedIds = Array.from(document.querySelectorAll("#stRoutineList input[type='checkbox']:checked")).map(c => c.value);
+  STATE.routineLogs[logKey] = checkedIds;
+  saveState();
+  initStudentPortal();
+  alert("ഇന്നത്തെ ഡെയിലി റുട്ടീൻ പോയിന്റുകൾ വിജയകരമായി സേവ് ചെയ്തു!");
+}
+
+// Family ID Fee Calculation: 1 child=200, 2=300, 3=400, 4=500
+function getFamilyFeeInfo(student) {
+  const siblings = STATE.students.filter(s => s.familyId === student.familyId);
+  const count = siblings.length;
+  const amount = 100 + (count * 100);
+  const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+  const paidRec = STATE.monthlyFees.find(f => f.familyId === student.familyId && f.month === currentMonth && f.status === "PAID");
+  return { siblings, count, amount, currentMonth, paidRec };
+}
+
+function renderStudentFees() {
+  const st = CURRENT_USER.data;
+  const fam = getFamilyFeeInfo(st);
+  const hdrStatus = document.getElementById("stFeeHeaderStatus");
+
+  if (fam.paidRec) {
+    hdrStatus.innerHTML = `<span class="badge badge-paid">PAID</span>`;
+  } else {
+    hdrStatus.innerHTML = `<span class="badge badge-pending">PENDING (₹${fam.amount})</span>`;
+  }
+
+  const sibNames = fam.siblings.map(s => `${s.name} (${stdLabel(s.std)})`).join(", ");
+  document.getElementById("stMonthlyFeeBox").innerHTML = `
+    <p class="ml" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+      <b>Family ID:</b> ${st.familyId} (${fam.count} വിദ്യാർത്ഥികൾ)<br/>
+      <b>ഉൾപ്പെടുന്നവർ:</b> ${sibNames}<br/>
+      <b>ഈ മാസത്തെ ആകെ ഫീസ്:</b> <span style="color:#fbbf24; font-size:1.15rem; font-weight:800;">₹${fam.amount}</span>
+    </p>
+    ${fam.paidRec ? `
+      <div style="background:rgba(16,185,129,0.14); border:1px solid var(--emerald); padding:12px; border-radius:12px;">
+        <strong style="color:#34d399;">✔ ഈ മാസത്തെ ഫീസ് അടച്ചിട്ടുണ്ട് (PAID)</strong><br/>
+        <span style="font-size:0.8rem;">Receipt: ${fam.paidRec.receiptNo} | Txn: ${fam.paidRec.txnId}</span><br/>
+        <button class="btn btn-emerald btn-sm" style="margin-top:8px;" onclick="openReceipt('${fam.paidRec.receiptNo}')">📄 റെസിപ്റ്റ് കാണുക / ഡൗൺലോഡ്</button>
+      </div>
+    ` : `
+      <a href="upi://pay?pa=${STATE.settings.upiNumber}@okicici&pn=Sadr%20Ustad&am=${fam.amount}&cu=INR&tn=MadrasaFee_${st.familyId}" class="btn btn-primary" style="text-decoration:none; margin-bottom:10px;">
+        💳 Pay ₹${fam.amount} via Google Pay / UPI (${STATE.settings.upiNumber})
+      </a>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <input type="text" id="stGpayTxnInput" placeholder="GPay Transaction / UTR ID നൽകുക" />
+        <button class="btn btn-emerald" onclick="submitStudentFeePayment()">Submit</button>
+      </div>
+    `}
+  `;
+
+  // Exam Fee + Custom Funds
+  const examFeeAmt = STATE.classExamFees[st.std] || 50;
+  const examPaid = STATE.examFees.find(e => e.admNo === st.admNo && e.status === "PAID");
+
+  let extraHtml = `
+    <div style="background:var(--bg-card-2); padding:12px; border-radius:12px; margin-bottom:10px; border:1px solid var(--border-soft);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong class="ml">പരീക്ഷാ ഫീസ് (${stdLabel(st.std)})</strong>
+        <span class="badge ${examPaid ? 'badge-paid' : 'badge-pending'}">${examPaid ? 'PAID' : '₹' + examFeeAmt + ' PENDING'}</span>
+      </div>
+      ${examPaid ? `
+        <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="openExamReceipt('${examPaid.receiptNo}')">📄 പരീക്ഷാ ഫീസ് റെസിപ്റ്റ്</button>
+      ` : `
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="upi://pay?pa=${STATE.settings.upiNumber}@okicici&pn=Sadr%20Ustad&am=${examFeeAmt}&cu=INR&tn=ExamFee_${st.admNo}" class="btn btn-primary btn-sm" style="text-decoration:none;">GPay ₹${examFeeAmt}</a>
+          <input type="text" id="stExamTxnInput" placeholder="UTR / Txn ID" style="width:150px; padding:6px 10px;" />
+          <button class="btn btn-emerald btn-sm" onclick="submitExamFeePayment()">Confirm</button>
+        </div>
+      `}
+    </div>
+  `;
+
+  STATE.customFunds.forEach(cf => {
+    const entry = STATE.fundEntries.find(fe => fe.fundId === cf.id && fe.admNo === st.admNo && fe.status === "PAID");
+    extraHtml += `
+      <div style="background:var(--bg-card-2); padding:10px 12px; border-radius:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong class="ml">${cf.title}</strong>
+          <div style="font-size:0.78rem; color:var(--text-muted);">തുക: ₹${cf.amount}</div>
+        </div>
+        <span class="badge ${entry ? 'badge-paid' : 'badge-pending'}">${entry ? 'PAID' : 'PENDING'}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("stExtraFeesBox").innerHTML = extraHtml;
+
+  // All Receipts for this family/student
+  const myRecs = STATE.monthlyFees.filter(f => f.familyId === st.familyId);
+  const myExamRecs = STATE.examFees.filter(e => e.admNo === st.admNo);
+  let recHtml = "";
+  myRecs.forEach(r => {
+    recHtml += `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+      <span><b>${r.receiptNo}</b> • മാസഫീസ് (${r.month}) • ₹${r.amount}</span>
+      <button class="btn btn-primary btn-sm" onclick="openReceipt('${r.receiptNo}')">View Receipt</button>
+    </div>`;
+  });
+  myExamRecs.forEach(r => {
+    recHtml += `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+      <span><b>${r.receiptNo}</b> • പരീക്ഷാ ഫീസ് • ₹${r.amount}</span>
+      <button class="btn btn-primary btn-sm" onclick="openExamReceipt('${r.receiptNo}')">View Receipt</button>
+    </div>`;
+  });
+  document.getElementById("stReceiptsList").innerHTML = recHtml || `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഇതുവരെ റെസിപ്റ്റുകൾ ലഭ്യമല്ല.</p>`;
+}
+
+function submitStudentFeePayment() {
+  const txn = document.getElementById("stGpayTxnInput").value.trim();
+  if (!txn) return alert("ദയവായി Google Pay Transaction ID നൽകുക.");
+  const st = CURRENT_USER.data;
+  const fam = getFamilyFeeInfo(st);
+  const recNo = "REC-" + STATE.settings.year + "-" + String(STATE.monthlyFees.length + 1).padStart(3, "0");
+
+  STATE.monthlyFees.push({
+    receiptNo: recNo,
+    date: new Date().toISOString().slice(0, 10),
+    month: fam.currentMonth,
+    familyId: st.familyId,
+    studentNames: fam.siblings.map(s => s.name).join(", "),
+    admNos: fam.siblings.map(s => s.admNo).join(", "),
+    amount: fam.amount,
+    txnId: txn,
+    status: "PAID",
+    verifiedBy: "Sadr Ustad (Auto-UPI)"
+  });
+  saveState();
+  renderStudentFees();
+  openReceipt(recNo);
+}
+
+function submitExamFeePayment() {
+  const txn = document.getElementById("stExamTxnInput").value.trim();
+  if (!txn) return alert("ദയവായി Transaction ID നൽകുക.");
+  const st = CURRENT_USER.data;
+  const amt = STATE.classExamFees[st.std] || 50;
+  const recNo = "EXM-" + STATE.settings.year + "-" + String(STATE.examFees.length + 1).padStart(3, "0");
+
+  STATE.examFees.push({
+    receiptNo: recNo,
+    date: new Date().toISOString().slice(0, 10),
+    examName: "Madrasa Examination " + STATE.settings.year,
+    std: st.std,
+    admNo: st.admNo,
+    studentName: st.name,
+    amount: amt,
+    txnId: txn,
+    status: "PAID"
+  });
+  saveState();
+  renderStudentFees();
+  openExamReceipt(recNo);
+}
+
+function openReceipt(recNo) {
+  const r = STATE.monthlyFees.find(f => f.receiptNo === recNo);
+  if (!r) return;
+  document.getElementById("recDetailsBody").innerHTML = `
+    <div><b>Receipt No:</b> ${r.receiptNo} &nbsp;|&nbsp; <b>Date:</b> ${r.date}</div>
+    <div><b>Month:</b> ${r.month} &nbsp;|&nbsp; <b>Family ID:</b> ${r.familyId}</div>
+    <div><b>Students:</b> ${r.studentNames} (Adm: ${r.admNos})</div>
+    <div><b>Amount Paid:</b> ₹${r.amount}/- &nbsp;|&nbsp; <b>UPI Txn ID:</b> ${r.txnId}</div>
+  `;
+  document.getElementById("receiptModal").classList.add("open");
+}
+
+function openExamReceipt(recNo) {
+  const r = STATE.examFees.find(f => f.receiptNo === recNo);
+  if (!r) return;
+  document.getElementById("recDetailsBody").innerHTML = `
+    <div><b>Receipt No:</b> ${r.receiptNo} &nbsp;|&nbsp; <b>Date:</b> ${r.date}</div>
+    <div><b>Category:</b> ${r.examName} (${stdLabel(r.std)})</div>
+    <div><b>Student:</b> ${r.studentName} (Adm No: ${r.admNo})</div>
+    <div><b>Amount Paid:</b> ₹${r.amount}/- &nbsp;|&nbsp; <b>UPI Txn ID:</b> ${r.txnId}</div>
+  `;
+  document.getElementById("receiptModal").classList.add("open");
+}
+
+function renderStudentTimetableAndLessons() {
+  const st = CURRENT_USER.data;
+  const tt = STATE.timetables[st.std] || {};
+  const days = ["തിങ്കൾ (Monday)", "ചൊവ്വ (Tuesday)", "ബുധൻ (Wednesday)", "വ്യാഴം (Thursday)", "ശനി (Saturday)", "ഞായർ (Sunday)"];
+  const subs = CLASS_SUBJECTS[st.std] || [];
+
+  document.getElementById("stTimetableBody").innerHTML = days.map(d => {
+    const periods = tt[d] || [subs[0] || "-", subs[1] || "-"];
+    return `<tr><td><b>${d}</b></td><td class="ml">${periods.join(" <br/> ")}</td></tr>`;
+  }).join("");
+
+  const classLessons = STATE.lessons.filter(l => l.std == st.std).slice().reverse();
+  document.getElementById("stLessonsList").innerHTML = classLessons.length ? classLessons.map(l => `
+    <div style="background:var(--bg-card-2); padding:12px; border-radius:12px; margin-bottom:10px; border-left:4px solid var(--accent);">
+      <div style="font-size:0.78rem; color:var(--accent-glow);">${l.date} • ${l.subject}</div>
+      <div class="ml" style="font-weight:700; margin-top:4px;">പാഠം: ${l.topic}</div>
+      <div class="ml" style="font-size:0.85rem; color:#fbbf24; margin-top:2px;">ഹോംവർക്ക്: ${l.hw}</div>
+    </div>
+  `).join("") : `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഇന്ന് പുതിയ പാഠഭാഗങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്തിട്ടില്ല.</p>`;
+}
+
+// Student Quiz with Strict Countdown Timer & Anti-Cheating Tab Lock
+function renderStudentQuiz() {
+  const st = CURRENT_USER.data;
+  const container = document.getElementById("stQuizContainer");
+  const quiz = STATE.quizzes.filter(q => q.std == st.std).slice(-1)[0];
+
+  if (!quiz) {
+    container.innerHTML = `<p class="ml" style="color:var(--text-muted);">നിങ്ങളുടെ ക്ലാസിന് നിലവിൽ പുതിയ ഡെയിലി ക്വിസ് പോസ്റ്റ് ചെയ്തിട്ടില്ല.</p>`;
+    return;
+  }
+
+  const subKey = `${quiz.id}_${st.admNo}`;
+  const existing = STATE.quizSubmissions[subKey];
+
+  if (existing) {
+    container.innerHTML = `
+      <div style="text-align:center; padding:20px;">
+        <span class="badge ${existing.locked ? 'badge-pending' : 'badge-paid'}">${existing.locked ? 'TAB SWITCH LOCKED' : 'COMPLETED'}</span>
+        <h3 class="ml" style="margin-top:10px;">${quiz.title}</h3>
+        <div style="font-size:2rem; font-weight:800; color:#fbbf24; margin:10px 0;">Score: ${existing.score} / ${existing.total}</div>
+        <p class="ml" style="font-size:0.84rem; color:var(--text-muted);">ഈ ക്വിസ് നിങ്ങൾ പൂർത്തിയാക്കിയിട്ടുണ്ട്.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="text-align:center; padding:16px;">
+      <span class="badge badge-gold">⏱️ സമയം: ${quiz.timer} മിനിറ്റ്</span>
+      <h3 class="ml" style="margin:10px 0;">${quiz.title}</h3>
+      <p class="ml" style="font-size:0.84rem; color:#fb7185; margin-bottom:14px;">
+        ⚠️ ശ്രദ്ധിക്കുക: ക്വിസ് ആരംഭിച്ച ശേഷം പേജിൽ നിന്ന് പുറത്തേക്ക് പോവുകയോ മറ്റൊരു ടാബ് തുറക്കുകയോ ചെയ്താൽ ക്വിസ് ഉടൻ ലോക്ക് ആകുന്നതാണ്!
+      </p>
+      <button class="btn btn-primary" onclick="startClassQuiz('${quiz.id}')">ക്വിസ് ആരംഭിക്കുക (Start Quiz)</button>
+    </div>
+  `;
+}
+
+function startClassQuiz(quizId) {
+  const st = CURRENT_USER.data;
+  const quiz = STATE.quizzes.find(q => q.id === quizId);
+  if (!quiz) return;
+
+  let secondsLeft = Number(quiz.timer || 5) * 60;
+  const container = document.getElementById("stQuizContainer");
+
+  container.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-soft);">
+      <h3 class="ml">${quiz.title}</h3>
+      <span id="quizLiveClock" class="badge badge-pending" style="font-size:1rem;">05:00</span>
+    </div>
+    <div id="quizQuestionsForm">
+      ${quiz.questions.map((q, idx) => `
+        <div style="background:var(--bg-card-2); padding:14px; border-radius:12px; margin-bottom:12px;">
+          <div class="ml" style="font-weight:700; margin-bottom:8px;">${idx + 1}. ${q.q}</div>
+          ${["A", "B", "C", "D"].map((optKey, oIdx) => `
+            <label style="display:flex; align-items:center; gap:8px; padding:6px 0; cursor:pointer;">
+              <input type="radio" name="q_${idx}" value="${optKey}" style="width:16px; height:16px;" />
+              <span class="ml">${optKey}) ${q.opts[oIdx] || ""}</span>
+            </label>
+          `).join("")}
+        </div>
+      `).join("")}
+    </div>
+    <button class="btn btn-emerald" onclick="finishClassQuiz('${quiz.id}', false)">ഉത്തരങ്ങൾ സമർപ്പിക്കുക (Submit)</button>
+  `;
+
+  // Anti-cheating visibility listener
+  const onVisChange = () => {
+    if (document.hidden) {
+      document.removeEventListener("visibilitychange", onVisChange);
+      finishClassQuiz(quiz.id, true);
+    }
+  };
+  document.addEventListener("visibilitychange", onVisChange);
+
+  quizTimerInterval = setInterval(() => {
+    secondsLeft--;
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+    const s = String(secondsLeft % 60).padStart(2, "0");
+    const clock = document.getElementById("quizLiveClock");
+    if (clock) clock.textContent = `${m}:${s}`;
+    if (secondsLeft <= 0) {
+      document.removeEventListener("visibilitychange", onVisChange);
+      finishClassQuiz(quiz.id, false);
+    }
+  }, 1000);
+}
+
+function finishClassQuiz(quizId, wasLocked) {
+  if (quizTimerInterval) clearInterval(quizTimerInterval);
+  const st = CURRENT_USER.data;
+  const quiz = STATE.quizzes.find(q => q.id === quizId);
+  if (!quiz) return;
+
+  let score = 0;
+  quiz.questions.forEach((q, idx) => {
+    const sel = document.querySelector(`input[name="q_${idx}"]:checked`);
+    if (sel && sel.value === q.ans) score++;
+  });
+
+  STATE.quizSubmissions[`${quiz.id}_${st.admNo}`] = {
+    score,
+    total: quiz.questions.length,
+    locked: wasLocked
+  };
+  saveState();
+  if (wasLocked) alert("മറ്റൊരു ടാബിലേക്ക് മാറിയതിനാൽ ക്വിസ് ലോക്ക് ചെയ്ത് സബ്മിറ്റ് ചെയ്തിരിക്കുന്നു!");
+  initStudentPortal();
+}
+
+function renderStudentProgress() {
+  const st = CURRENT_USER.data;
+  const myMarks = STATE.marks.filter(m => m.admNo === st.admNo);
+  const myConduct = STATE.conduct.filter(c => c.admNo === st.admNo);
+
+  let html = `<h4 class="ml" style="margin-bottom:8px; color:var(--accent-glow);">പരീക്ഷകൾ, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ</h4>`;
+  if (myMarks.length) {
+    html += `<div class="table-wrap" style="margin-bottom:16px;"><table>
+      <thead><tr><th>വിഭാഗം</th><th>വിഷയം</th><th>ലഭിച്ച മാർക്ക്</th><th>പരമാവധി</th></tr></thead>
+      <tbody>${myMarks.map(m => `<tr><td>${m.examType}</td><td class="ml">${m.subject}</td><td><b>${m.scoredMarks}</b></td><td>${m.maxMarks}</td></tr>`).join("")}</tbody>
+    </table></div>`;
+  } else {
+    html += `<p class="ml" style="color:var(--text-muted); font-size:0.84rem; margin-bottom:14px;">മാർക്കുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</p>`;
+  }
+
+  html += `<h4 class="ml" style="margin-bottom:8px; color:#fbbf24;">100-മാർക്ക് സ്വഭാവം & വസ്ത്രധാരണ മൂല്യനിർണ്ണയം</h4>`;
+  if (myConduct.length) {
+    html += `<div class="table-wrap"><table>
+      <thead><tr><th>മാസം</th><th>പെരുമാറ്റം (40)</th><th>വസ്ത്രധാരണം (30)</th><th>അച്ചടക്കം (30)</th><th>ആകെ (100)</th></tr></thead>
+      <tbody>${myConduct.map(c => `<tr><td>${c.month}</td><td>${c.behavior}</td><td>${c.dress}</td><td>${c.discipline}</td><td><b style="color:#34d399;">${c.total} / 100</b></td></tr>`).join("")}</tbody>
+    </table></div>`;
+  } else {
+    html += `<p class="ml" style="color:var(--text-muted); font-size:0.84rem;">മാസാന്ത്യ സ്വഭാവ മാർക്കുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</p>`;
+  }
+
+  document.getElementById("stProgressBody").innerHTML = html;
+}
+
+// ============================================================================
+// 5. USTAD PORTAL & SADR USTAD MASTER DASHBOARD
+// ============================================================================
+
+function initUstadPortal() {
+  const u = CURRENT_USER.data;
+  const isSadr = u.role === "Sadr Ustad" || u.loginId === "HAK321";
+
+  document.getElementById("ustRoleBadge").textContent = isSadr ? "⭐ SADR USTAD PORTAL" : "USTAD PORTAL";
+  document.getElementById("ustName").textContent = u.name;
+  document.getElementById("ustClassesInfo").textContent = "Assigned Classes: " + u.classes.map(stdLabel).join(", ");
+
+  document.querySelectorAll(".sadr-only").forEach(el => el.classList.toggle("hidden", !isSadr));
+
+  const sel = document.getElementById("ustClassSelect");
+  sel.innerHTML = u.classes.map(c => `<option value="${c}">${stdLabel(c)}</option>`).join("");
+
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById("ustAttDate").value = today;
+  document.getElementById("ustLessonDate").value = today;
+  document.getElementById("ustConductMonth").value = today.slice(0, 7);
+
+  renderUstadClassData();
+  if (isSadr) renderSadrMaster();
+}
+
+function switchUstadTab(tabId, btn) {
+  document.querySelectorAll(".ust-tab").forEach(el => el.classList.add("hidden"));
+  document.getElementById(tabId).classList.remove("hidden");
+  btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function renderUstadClassData() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const classStudents = STATE.students.filter(s => s.std === std);
+  const subs = CLASS_SUBJECTS[std] || [];
+
+  // Populate Subject dropdowns
+  const subOpts = subs.map(s => `<option value="${s}">${s}</option>`).join("");
+  document.getElementById("ustLessonSubject").innerHTML = subOpts;
+  document.getElementById("ustMarkSubject").innerHTML = subOpts;
+
+  // Attendance table
+  document.getElementById("ustAttBody").innerHTML = classStudents.map(s => `
+    <tr>
+      <td>${s.admNo}</td>
+      <td><b>${s.name}</b></td>
+      <td>
+        <select data-adm="${s.admNo}" class="att-sel" style="width:auto; padding:5px 10px;">
+          <option value="P">Present (ഹാജർ)</option>
+          <option value="A">Absent (ആബ്സെന്റ്)</option>
+        </select>
+      </td>
+    </tr>
+  `).join("");
+
+  // Marks table
+  document.getElementById("ustMarksBody").innerHTML = classStudents.map(s => `
+    <tr>
+      <td>${s.admNo}</td>
+      <td><b>${s.name}</b></td>
+      <td><input type="number" class="mark-inp" data-adm="${s.admNo}" placeholder="0" style="width:95px; padding:6px;" /></td>
+    </tr>
+  `).join("");
+
+  // Conduct 100-Mark table
+  document.getElementById("ustConductBody").innerHTML = classStudents.map(s => `
+    <tr>
+      <td>${s.admNo}</td>
+      <td><b>${s.name}</b></td>
+      <td><input type="number" max="40" min="0" value="0" class="cond-b" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
+      <td><input type="number" max="30" min="0" value="0" class="cond-d" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
+      <td><input type="number" max="30" min="0" value="0" class="cond-p" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
+      <td><strong class="cond-tot" style="color:#fbbf24;">0</strong> / 100</td>
+    </tr>
+  `).join("");
+
+  // Fund dropdown & table
+  const fundSel = document.getElementById("ustFundSelect");
+  fundSel.innerHTML = STATE.customFunds.map(f => `<option value="${f.id}">${f.title} (₹${f.amount})</option>`).join("");
+  renderUstadFundTable();
+
+  // Timetable Editor
+  const days = ["തിങ്കൾ (Monday)", "ചൊവ്വ (Tuesday)", "ബുധൻ (Wednesday)", "വ്യാഴം (Thursday)", "ശനി (Saturday)", "ഞായർ (Sunday)"];
+  const existingTT = STATE.timetables[std] || {};
+  document.getElementById("ustTimetableEditorBody").innerHTML = days.map(d => {
+    const p = existingTT[d] || [subs[0] || "", subs[1] || ""];
+    return `
+      <tr>
+        <td><b>${d}</b></td>
+        <td><select class="tt-p1" data-day="${d}">${subs.map(s => `<option value="${s}" ${p[0]===s?'selected':''}>${s}</option>`).join("")}</select></td>
+        <td><select class="tt-p2" data-day="${d}">${subs.map(s => `<option value="${s}" ${p[1]===s?'selected':''}>${s}</option>`).join("")}</select></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function saveAttendance() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const date = document.getElementById("ustAttDate").value;
+  const key = `${date}_${std}`;
+  STATE.attendance[key] = {};
+  document.querySelectorAll(".att-sel").forEach(sel => {
+    STATE.attendance[key][sel.dataset.adm] = sel.value;
+  });
+  saveState();
+  alert("ഇന്നത്തെ ഹാജർ വിജയകരമായി സേവ് ചെയ്തു!");
+}
+
+function postLessonUpdate() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const date = document.getElementById("ustLessonDate").value;
+  const subject = document.getElementById("ustLessonSubject").value;
+  const topic = document.getElementById("ustLessonTopic").value.trim();
+  const hw = document.getElementById("ustLessonHw").value.trim();
+  if (!topic) return alert("പാഠഭാഗം നൽകുക.");
+
+  STATE.lessons.push({
+    id: "LSN-" + Date.now(),
+    date, std, subject, topic, hw: hw || "-",
+    updatedBy: CURRENT_USER.data.name
+  });
+  document.getElementById("ustLessonTopic").value = "";
+  document.getElementById("ustLessonHw").value = "";
+  saveState();
+  alert("പാഠഭാഗവും ഹോംവർക്കും കുട്ടികളുടെ പോർട്ടലിലേക്ക് അപ്‌ഡേറ്റ് ചെയ്തു!");
+}
+
+function saveClassMarks() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const examType = document.getElementById("ustExamType").value;
+  const subject = document.getElementById("ustMarkSubject").value;
+  const maxMarks = Number(document.getElementById("ustMaxMarks").value || 50);
+  const date = new Date().toISOString().slice(0, 10);
+
+  document.querySelectorAll(".mark-inp").forEach(inp => {
+    if (inp.value !== "") {
+      const admNo = Number(inp.dataset.adm);
+      const st = STATE.students.find(s => s.admNo === admNo);
+      STATE.marks.push({
+        id: "MRK-" + Date.now() + "-" + admNo,
+        examType, date, std, admNo,
+        studentName: st ? st.name : "",
+        subject, maxMarks,
+        scoredMarks: Number(inp.value)
+      });
+    }
+  });
+  saveState();
+  alert("മാർക്കുകൾ സേവ് ചെയ്തു!");
+}
+
+function recalcConductRow(el) {
+  const tr = el.closest("tr");
+  const b = Number(tr.querySelector(".cond-b").value || 0);
+  const d = Number(tr.querySelector(".cond-d").value || 0);
+  const p = Number(tr.querySelector(".cond-p").value || 0);
+  tr.querySelector(".cond-tot").textContent = Math.min(100, b + d + p);
+}
+
+function saveConductMarks() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const month = document.getElementById("ustConductMonth").value;
+  document.querySelectorAll("#ustConductBody tr").forEach(tr => {
+    const admNo = Number(tr.querySelector(".cond-b").dataset.adm);
+    const behavior = Number(tr.querySelector(".cond-b").value || 0);
+    const dress = Number(tr.querySelector(".cond-d").value || 0);
+    const discipline = Number(tr.querySelector(".cond-p").value || 0);
+    const total = Math.min(100, behavior + dress + discipline);
+    if (total > 0) {
+      STATE.conduct = STATE.conduct.filter(c => !(c.admNo === admNo && c.month === month));
+      STATE.conduct.push({ month, std, admNo, behavior, dress, discipline, total });
+    }
+  });
+  saveState();
+  alert("100-മാർക്ക് സ്വഭാവ & വസ്ത്രധാരണ മൂല്യനിർണ്ണയം സേവ് ചെയ്തു!");
+}
+
+function renderUstadFundTable() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const fundId = document.getElementById("ustFundSelect").value;
+  const fund = STATE.customFunds.find(f => f.id === fundId);
+  if (!fund) return;
+
+  const classStudents = STATE.students.filter(s => s.std === std);
+  document.getElementById("ustFundBody").innerHTML = classStudents.map(s => {
+    const paid = STATE.fundEntries.find(fe => fe.fundId === fund.id && fe.admNo === s.admNo && fe.status === "PAID");
+    return `
+      <tr>
+        <td>${s.admNo}</td>
+        <td><b>${s.name}</b></td>
+        <td>₹${fund.amount}</td>
+        <td><span class="badge ${paid ? 'badge-paid' : 'badge-pending'}">${paid ? 'PAID' : 'PENDING'}</span></td>
+        <td>
+          ${paid
+            ? `<button class="btn btn-rose btn-sm" onclick="toggleStudentFund('${fund.id}', ${s.admNo}, false)">Undo</button>`
+            : `<button class="btn btn-emerald btn-sm" onclick="toggleStudentFund('${fund.id}', ${s.admNo}, true)">Mark Paid</button>`
+          }
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function toggleStudentFund(fundId, admNo, markPaid) {
+  const fund = STATE.customFunds.find(f => f.id === fundId);
+  const st = STATE.students.find(s => s.admNo === admNo);
+  if (!fund || !st) return;
+
+  STATE.fundEntries = STATE.fundEntries.filter(fe => !(fe.fundId === fundId && fe.admNo === admNo));
+  if (markPaid) {
+    STATE.fundEntries.push({
+      id: "FE-" + Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+      fundId: fund.id,
+      fundTitle: fund.title,
+      std: st.std,
+      admNo: st.admNo,
+      studentName: st.name,
+      amount: fund.amount,
+      status: "PAID",
+      collectedBy: CURRENT_USER.data.name
+    });
+  }
+  saveState();
+  renderUstadFundTable();
+  if (CURRENT_USER.data.loginId === "HAK321") renderSadrMaster();
+}
+
+function publishClassQuiz() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const title = document.getElementById("ustQuizTitle").value.trim();
+  const timer = Number(document.getElementById("ustQuizTimer").value || 5);
+  const raw = document.getElementById("ustQuizRaw").value.trim();
+  if (!title || !raw) return alert("ക്വിസ് തലക്കെട്ടും ചോദ്യങ്ങളും നൽകുക.");
+
+  const questions = raw.split("
+").map(line => {
+    const parts = line.split("|").map(p => p.trim());
+    if (parts.length < 6) return null;
+    return {
+      q: parts[0],
+      opts: [parts[1], parts[2], parts[3], parts[4]],
+      ans: parts[5].toUpperCase()
+    };
+  }).filter(Boolean);
+
+  if (!questions.length) return alert("ചോദ്യങ്ങളുടെ ഫോർമാറ്റ് ശരിയല്ല. | ചിഹ്നം ഉപയോഗിച്ച് A, B, C, D ഓപ്ഷനുകൾ നൽകുക.");
+
+  STATE.quizzes.push({
+    id: "QZ-" + Date.now(),
+    std, title, timer, questions,
+    createdBy: CURRENT_USER.data.name
+  });
+  document.getElementById("ustQuizTitle").value = "";
+  document.getElementById("ustQuizRaw").value = "";
+  saveState();
+  alert(`${stdLabel(std)} ക്ലാസിലേക്ക് ${questions.length} ചോദ്യങ്ങളുള്ള ക്വിസ് പോസ്റ്റ് ചെയ്തു!`);
+}
+
+function saveClassTimetable() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const tt = {};
+  document.querySelectorAll(".tt-p1").forEach(sel1 => {
+    const day = sel1.dataset.day;
+    const sel2 = document.querySelector(`.tt-p2[data-day="${day}"]`);
+    tt[day] = [sel1.value, sel2 ? sel2.value : ""];
+  });
+  STATE.timetables[std] = tt;
+  saveState();
+  alert(`${stdLabel(std)} ടൈംടേബിൾ വിജയകരമായി അപ്‌ഡേറ്റ് ചെയ്തു!`);
+}
+
+// SADR USTAD MASTER DASHBOARD (HAK321)
+function renderSadrMaster() {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  let paidCount = 0;
+  let totalMonthlyCollected = 0;
+  const countedFamilies = new Set();
+
+  STATE.students.forEach(s => {
+    const rec = STATE.monthlyFees.find(f => f.familyId === s.familyId && f.month === currentMonth && f.status === "PAID");
+    if (rec) {
+      paidCount++;
+      if (!countedFamilies.has(s.familyId)) {
+        countedFamilies.add(s.familyId);
+        totalMonthlyCollected += Number(rec.amount || 0);
+      }
+    }
+  });
+  const pendingCount = STATE.students.length - paidCount;
+  const customFundTotal = STATE.fundEntries.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+  document.getElementById("sadrSummaryStats").innerHTML = `
+    <div class="stat-box"><div class="stat-label ml">ആകെ വിദ്യാർത്ഥികൾ</div><div class="stat-val">${STATE.students.length}</div></div>
+    <div class="stat-box"><div class="stat-label ml">മാസഫീസ് അടച്ചവർ (Paid)</div><div class="stat-val" style="color:#34d399;">${paidCount}</div></div>
+    <div class="stat-box"><div class="stat-label ml">മാസഫീസ് ബാക്കിയുള്ളവർ</div><div class="stat-val" style="color:#fb7185;">${pendingCount}</div></div>
+    <div class="stat-box"><div class="stat-label ml">ആകെ കളക്ഷൻ (Fee + Funds)</div><div class="stat-val" style="color:#fbbf24;">₹${totalMonthlyCollected + customFundTotal}</div></div>
+  `;
+
+  // Class-wise Exam Fee Editor (1 to 12)
+  let efHtml = "";
+  for (let c = 1; c <= 12; c++) {
+    efHtml += `
+      <div class="stat-box" style="padding:10px;">
+        <label style="font-size:0.78rem; color:var(--accent-glow); font-weight:700;">${stdLabel(c)}</label>
+        <input type="number" class="sadr-ef-inp" data-std="${c}" value="${STATE.classExamFees[c] || 50}" style="margin-top:4px; padding:6px 10px;" />
+      </div>
+    `;
+  }
+  document.getElementById("sadrExamFeeGrid").innerHTML = efHtml;
+
+  // Item-wise Custom Fund Breakdown
+  document.getElementById("sadrFundBreakdown").innerHTML = STATE.customFunds.map(cf => {
+    const entries = STATE.fundEntries.filter(fe => fe.fundId === cf.id && fe.status === "PAID");
+    const total = entries.reduce((s, e) => s + Number(e.amount || 0), 0);
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card-2); padding:10px 14px; border-radius:10px; margin-bottom:6px;">
+        <span class="ml"><b>${cf.title}</b> (ഒരാൾക്ക് ₹${cf.amount})</span>
+        <span><span class="badge badge-paid">${entries.length} പേർ നൽകി</span> &nbsp; <strong style="color:#fbbf24;">ആകെ: ₹${total}</strong></span>
+      </div>
+    `;
+  }).join("");
+
+  // Student Monthly Fee Table
+  const filter = document.getElementById("sadrFeeFilter").value;
+  const rows = STATE.students.map(s => {
+    const fam = getFamilyFeeInfo(s);
+    const isPaid = Boolean(fam.paidRec);
+    if (filter === "PAID" && !isPaid) return "";
+    if (filter === "PENDING" && isPaid) return "";
+    return `
+      <tr>
+        <td>${s.admNo}</td>
+        <td>${stdLabel(s.std)}</td>
+        <td><b>${s.name}</b></td>
+        <td>${s.father} (${s.mobile})</td>
+        <td>${s.familyId} • <b>₹${fam.amount}</b></td>
+        <td><span class="badge ${isPaid ? 'badge-paid' : 'badge-pending'}">${isPaid ? 'PAID' : 'PENDING'}</span></td>
+        <td>
+          ${isPaid
+            ? `<button class="btn btn-ghost btn-sm" onclick="openReceipt('${fam.paidRec.receiptNo}')">Receipt</button>`
+            : `<button class="btn btn-emerald btn-sm" onclick="sadrMarkFamilyPaid('${s.familyId}')">Approve Paid</button>`
+          }
+        </td>
+      </tr>
+    `;
+  }).join("");
+  document.getElementById("sadrFeeTableBody").innerHTML = rows;
+
+  // All Class Toppers (1 to 12)
+  let topHtml = "";
+  for (let c = 1; c <= 12; c++) {
+    const list = STATE.students.filter(s => s.std === c).map(s => ({
+      s,
+      tot: computeStudentTotals(s.admNo)
+    }));
+    list.sort((a, b) => (b.tot.monthly + b.tot.routine) - (a.tot.monthly + a.tot.routine));
+    const top = list[0];
+    if (top) {
+      topHtml += `
+        <div class="stat-box">
+          <span class="badge badge-gold">${stdLabel(c)} Topper</span>
+          <div style="font-weight:700; margin-top:6px;">${top.s.name}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">Adm: ${top.s.admNo} • Monthly: ${top.tot.monthly} | Routine: ${top.tot.routine}</div>
+        </div>
+      `;
+    }
+  }
+  document.getElementById("sadrAllToppersGrid").innerHTML = topHtml;
+}
+
+function saveClassExamFees() {
+  document.querySelectorAll(".sadr-ef-inp").forEach(inp => {
+    STATE.classExamFees[Number(inp.dataset.std)] = Number(inp.value || 0);
+  });
+  saveState();
+  alert("എല്ലാ ക്ലാസുകളുടെയും പരീക്ഷാ ഫീസ് അപ്‌ഡേറ്റ് ചെയ്തു!");
+}
+
+function addNewCustomFund() {
+  const title = document.getElementById("newFundTitle").value.trim();
+  const amount = Number(document.getElementById("newFundAmount").value || 0);
+  if (!title || amount <= 0) return alert("ഫണ്ടിന്റെ പേരും തുകയും നൽകുക.");
+
+  STATE.customFunds.push({
+    id: "FND-" + Date.now(),
+    title,
+    amount
+  });
+  document.getElementById("newFundTitle").value = "";
+  document.getElementById("newFundAmount").value = "";
+  saveState();
+  renderSadrMaster();
+  renderUstadClassData();
+  alert(`"${title}" (₹${amount}) എല്ലാ ക്ലാസുകളിലേക്കും ചേർത്തു!`);
+}
+
+function sadrMarkFamilyPaid(familyId) {
+  const sampleSt = STATE.students.find(s => s.familyId === familyId);
+  if (!sampleSt) return;
+  const fam = getFamilyFeeInfo(sampleSt);
+  const recNo = "REC-" + STATE.settings.year + "-" + String(STATE.monthlyFees.length + 1).padStart(3, "0");
+
+  STATE.monthlyFees.push({
+    receiptNo: recNo,
+    date: new Date().toISOString().slice(0, 10),
+    month: fam.currentMonth,
+    familyId,
+    studentNames: fam.siblings.map(s => s.name).join(", "),
+    admNos: fam.siblings.map(s => s.admNo).join(", "),
+    amount: fam.amount,
+    txnId: "CASH/SADR-VERIFIED",
+    status: "PAID",
+    verifiedBy: "Sadr Ustad Abdul Hakeem Ahsani"
+  });
+  saveState();
+  renderSadrMaster();
+}
+
+// ============================================================================
+// 6. DYNAMIC ADMIN PANEL LOGIC
+// ============================================================================
+
+function initAdminPortal() {
+  const s = STATE.settings;
+  document.getElementById("admSetName").value = s.madrasaName;
+  document.getElementById("admSetReg").value = s.regNo;
+  document.getElementById("admSetYear").value = s.year;
+  document.getElementById("admSetUpi").value = s.upiNumber;
+  document.getElementById("admSetLogoUrl").value = s.logoUrl || "";
+  document.getElementById("admSheetsUrl").value = s.sheetsUrl || "";
+
+  renderAdminUstads();
+  renderAdminStudents();
+  renderAdminRoutines();
+}
+
+function switchAdminTab(tabId, btn) {
+  document.querySelectorAll(".adm-tab").forEach(el => el.classList.add("hidden"));
+  document.getElementById(tabId).classList.remove("hidden");
+  btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function handleLogoUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById("admSetLogoUrl").value = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveGeneralSettings() {
+  STATE.settings.madrasaName = document.getElementById("admSetName").value.trim() || "HASANIYYA - KURIYEDAM";
+  STATE.settings.regNo = document.getElementById("admSetReg").value.trim() || "5656";
+  STATE.settings.year = document.getElementById("admSetYear").value.trim() || "2026";
+  STATE.settings.upiNumber = document.getElementById("admSetUpi").value.trim() || "9605967226";
+  STATE.settings.logoUrl = document.getElementById("admSetLogoUrl").value.trim();
+  saveState();
+  alert("മദ്രസയുടെ വിവരങ്ങളും ലോഗോയും അപ്‌ഡേറ്റ് ചെയ്തു!");
+}
+
+function renderAdminUstads() {
+  document.getElementById("admUstadsList").innerHTML = STATE.ustads.map((u, idx) => `
+    <div style="background:var(--bg-card-2); padding:12px; border-radius:12px; margin-bottom:10px; display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px; align-items:center;">
+      <input type="text" value="${u.name}" onchange="STATE.ustads[${idx}].name=this.value; saveState();" />
+      <input type="text" value="${u.loginId}" onchange="STATE.ustads[${idx}].loginId=this.value.toUpperCase(); saveState();" />
+      <input type="text" value="${u.mobile}" onchange="STATE.ustads[${idx}].mobile=this.value; saveState();" />
+      <input type="text" value="${u.classes.join(',')}" onchange="STATE.ustads[${idx}].classes=this.value.split(',').map(Number); saveState();" />
+    </div>
+  `).join("");
+}
+
+function renderAdminStudents() {
+  const q = (document.getElementById("admStudentSearch").value || "").toLowerCase();
+  const filtered = STATE.students.filter(s => s.name.toLowerCase().includes(q) || String(s.admNo).includes(q) || s.loginId.toLowerCase().includes(q));
+  document.getElementById("admStudentsBody").innerHTML = filtered.map(s => `
+    <tr>
+      <td><b>${s.loginId}</b></td>
+      <td>${stdLabel(s.std)}</td>
+      <td>${s.name}</td>
+      <td>${s.father}</td>
+      <td>${s.mobile}</td>
+      <td><input type="text" value="${s.familyId}" style="width:95px; padding:4px 8px;" onchange="updateStudentFamilyId(${s.admNo}, this.value)" /></td>
+    </tr>
+  `).join("");
+}
+
+function updateStudentFamilyId(admNo, newFam) {
+  const st = STATE.students.find(s => s.admNo === admNo);
+  if (st) {
+    st.familyId = newFam.trim().toUpperCase();
+    saveState();
+  }
+}
+
+function promoteAllStudents() {
+  if (!confirm("എല്ലാ വിദ്യാർത്ഥികളെയും അടുത്ത ക്ലാസിലേക്ക് (Std + 1) പ്രൊമോട്ട് ചെയ്യണമോ?")) return;
+  STATE.students.forEach(s => {
+    if (s.std < 12) s.std += 1;
+  });
+  STATE.settings.year = String(Number(STATE.settings.year) + 1);
+  saveState();
+  initAdminPortal();
+  alert("എല്ലാ വിദ്യാർത്ഥികളെയും അടുത്ത ക്ലാസിലേക്ക് പ്രൊമോട്ട് ചെയ്തു!");
+}
+
+function renderAdminRoutines() {
+  const cat = document.getElementById("admRoutineCatSelect").value;
+  const items = STATE.routines[cat] || [];
+  document.getElementById("admRoutineItemsList").innerHTML = items.map((it, idx) => `
+    <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+      <input type="text" value="${it.text}" onchange="STATE.routines['${cat}'][${idx}].text=this.value; saveState();" />
+      <input type="number" value="${it.pts}" style="width:85px;" onchange="STATE.routines['${cat}'][${idx}].pts=Number(this.value); saveState();" />
+      <button class="btn btn-rose btn-sm" onclick="STATE.routines['${cat}'].splice(${idx},1); saveState(); renderAdminRoutines();">✕</button>
+    </div>
+  `).join("");
+}
+
+function addAdminRoutineItem() {
+  const cat = document.getElementById("admRoutineCatSelect").value;
+  const text = document.getElementById("admNewRoutineText").value.trim();
+  const pts = Number(document.getElementById("admNewRoutinePts").value || 10);
+  if (!text) return;
+  STATE.routines[cat].push({ id: "R-" + Date.now(), text, pts });
+  document.getElementById("admNewRoutineText").value = "";
+  document.getElementById("admNewRoutinePts").value = "";
+  saveState();
+  renderAdminRoutines();
+}
+
+function resetAllScoresModal() {
+  document.getElementById("resetModal").classList.add("open");
+}
+
+function executeScoreReset() {
+  STATE.routineLogs = {};
+  STATE.marks = [];
+  STATE.conduct = [];
+  STATE.quizSubmissions = {};
+  STATE.students.forEach(s => {
+    s.routineScore = 0;
+    s.quizScore = 0;
+    s.marksScore = 0;
+    s.conductScore = 0;
+  });
+  saveState();
+  closeModal("resetModal");
+  alert("എല്ലാ വിദ്യാർത്ഥികളുടെയും സ്കോറുകൾ 0 ആക്കി റീസെറ്റ് ചെയ്തു!");
+}
+
+function saveSheetsUrl() {
+  STATE.settings.sheetsUrl = document.getElementById("admSheetsUrl").value.trim();
+  saveState(false);
+  alert("Google Sheets Web App URL സേവ് ചെയ്തു!");
+}
+
+async function syncNowToSheets(silent = false) {
+  const url = STATE.settings.sheetsUrl;
+  if (!url) {
+    if (!silent) alert("ആദ്യം Google Sheets Web App URL നൽകുക.");
+    return;
+  }
+  const badge = document.getElementById("syncStatusBadge");
+  badge.textContent = "Syncing...";
+  badge.classList.remove("hidden");
+  try {
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "syncFullState", state: STATE })
+    });
+    badge.textContent = "✔ Sheet Synced";
+    if (!silent) alert("Google Sheet-ലേക്ക് ഡാറ്റ വിജയകരമായി Sync ചെയ്തു!");
+  } catch (e) {
+    badge.textContent = "Sync Error";
+    if (!silent) alert("Sync പരാജയപ്പെട്ടു: " + e.message);
+  }
+}
+
+// Initialize Branding on Load
+applyBranding();
+</script>
+</body>
+</html>
