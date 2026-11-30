@@ -559,11 +559,14 @@
       <div class="card">
         <div class="card-title">
           <span class="ml">മാസഫീസ് റിപ്പോർട്ട് (Paid vs Pending & Verification)</span>
-          <select id="sadrFeeFilter" style="width:auto;" onchange="renderSadrMaster()">
-            <option value="ALL">എല്ലാ വിദ്യാർത്ഥികളും (105)</option>
-            <option value="PAID">ഫീസ് അടച്ചവർ (Paid)</option>
-            <option value="PENDING">അടയ്ക്കാനുള്ളവർ (Pending)</option>
-          </select>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="month" id="sadrFeeMonth" style="width:auto;" onchange="renderSadrMaster()" />
+            <select id="sadrFeeFilter" style="width:auto;" onchange="renderSadrMaster()">
+              <option value="ALL">എല്ലാ വിദ്യാർത്ഥികളും (105)</option>
+              <option value="PAID">ഫീസ് അടച്ചവർ (Paid)</option>
+              <option value="PENDING">അടയ്ക്കാനുള്ളവർ (Pending)</option>
+            </select>
+          </div>
         </div>
         <div class="table-wrap" style="max-height:360px;">
           <table>
@@ -1270,11 +1273,11 @@ function saveStudentRoutine() {
 }
 
 // Family ID Fee Calculation: 1 child=200, 2=300, 3=400, 4=500
-function getFamilyFeeInfo(student) {
+function getFamilyFeeInfo(student, targetMonth = null) {
   const siblings = STATE.students.filter(s => s.familyId === student.familyId);
   const count = siblings.length;
   const amount = 100 + (count * 100);
-  const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+  const currentMonth = targetMonth || new Date().toISOString().slice(0, 7); // YYYY-MM
   const paidRec = STATE.monthlyFees.find(f => f.familyId === student.familyId && f.month === currentMonth && f.status === "PAID");
   return { siblings, count, amount, currentMonth, paidRec };
 }
@@ -1925,13 +1928,17 @@ function saveClassTimetable() {
 
 // SADR USTAD MASTER DASHBOARD (HAK321)
 function renderSadrMaster() {
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const monthInp = document.getElementById("sadrFeeMonth");
+  if (monthInp && !monthInp.value) {
+    monthInp.value = new Date().toISOString().slice(0, 7);
+  }
+  const selectedMonth = (monthInp && monthInp.value) ? monthInp.value : new Date().toISOString().slice(0, 7);
   let paidCount = 0;
   let totalMonthlyCollected = 0;
   const countedFamilies = new Set();
 
   STATE.students.forEach(s => {
-    const rec = STATE.monthlyFees.find(f => f.familyId === s.familyId && f.month === currentMonth && f.status === "PAID");
+    const rec = STATE.monthlyFees.find(f => f.familyId === s.familyId && f.month === selectedMonth && f.status === "PAID");
     if (rec) {
       paidCount++;
       if (!countedFamilies.has(s.familyId)) {
@@ -1974,10 +1981,10 @@ function renderSadrMaster() {
     `;
   }).join("");
 
-  // Student Monthly Fee Table
+  // Student Monthly Fee Table (Month-wise filtered)
   const filter = document.getElementById("sadrFeeFilter").value;
   const rows = STATE.students.map(s => {
-    const fam = getFamilyFeeInfo(s);
+    const fam = getFamilyFeeInfo(s, selectedMonth);
     const isPaid = Boolean(fam.paidRec);
     if (filter === "PAID" && !isPaid) return "";
     if (filter === "PENDING" && isPaid) return "";
@@ -1987,12 +1994,12 @@ function renderSadrMaster() {
         <td>${stdLabel(s.std)}</td>
         <td><b>${s.name}</b></td>
         <td>${s.father} (${s.mobile})</td>
-        <td>${s.familyId} • <b>₹${fam.amount}</b></td>
+        <td>${s.familyId} • <b>₹${fam.amount}</b> <span style="font-size:0.75rem; color:var(--text-muted);">(${selectedMonth})</span></td>
         <td><span class="badge ${isPaid ? 'badge-paid' : 'badge-pending'}">${isPaid ? 'PAID' : 'PENDING'}</span></td>
         <td>
           ${isPaid
             ? `<button class="btn btn-ghost btn-sm" onclick="openReceipt('${fam.paidRec.receiptNo}')">Receipt</button>`
-            : `<button class="btn btn-emerald btn-sm" onclick="sadrMarkFamilyPaid('${s.familyId}')">Approve Paid</button>`
+            : `<button class="btn btn-emerald btn-sm" onclick="sadrMarkFamilyPaid('${s.familyId}', '${selectedMonth}')">Approve Paid</button>`
           }
         </td>
       </tr>
@@ -2048,10 +2055,10 @@ function addNewCustomFund() {
   alert(`"${title}" (₹${amount}) എല്ലാ ക്ലാസുകളിലേക്കും ചേർത്തു!`);
 }
 
-function sadrMarkFamilyPaid(familyId) {
+function sadrMarkFamilyPaid(familyId, targetMonth = null) {
   const sampleSt = STATE.students.find(s => s.familyId === familyId);
   if (!sampleSt) return;
-  const fam = getFamilyFeeInfo(sampleSt);
+  const fam = getFamilyFeeInfo(sampleSt, targetMonth);
   const recNo = "REC-" + STATE.settings.year + "-" + String(STATE.monthlyFees.length + 1).padStart(3, "0");
 
   STATE.monthlyFees.push({
