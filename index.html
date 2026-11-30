@@ -1815,8 +1815,7 @@ function publishClassQuiz() {
   const raw = document.getElementById("ustQuizRaw").value.trim();
   if (!title || !raw) return alert("ക്വിസ് തലക്കെട്ടും ചോദ്യങ്ങളും നൽകുക.");
 
-  const questions = raw.split("
-").map(line => {
+  const questions = raw.split("\n").map(line => {
     const parts = line.split("|").map(p => p.trim());
     if (parts.length < 6) return null;
     return {
@@ -2152,7 +2151,7 @@ async function syncNowToSheets(silent = false) {
     await fetch(url, {
       method: "POST",
       mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "syncFullState", state: STATE })
     });
     badge.textContent = "✔ Sheet Synced";
@@ -2163,8 +2162,29 @@ async function syncNowToSheets(silent = false) {
   }
 }
 
-// Initialize Branding on Load
+async function loadFromSheets() {
+  const url = STATE.settings.sheetsUrl;
+  if (!url) return;
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json && json.status === "ok" && json.state) {
+      const savedUrl = STATE.settings.sheetsUrl;
+      STATE = Object.assign(getDefaultState(), json.state);
+      STATE.settings.sheetsUrl = savedUrl;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+      applyBranding();
+    }
+  } catch (e) {
+    console.log("Sheet load skipped:", e);
+  }
+}
+
+// Initialize Branding & Sheet Sync on Load
 applyBranding();
+if (STATE.settings.sheetsUrl) {
+  loadFromSheets();
+}
 </script>
 </body>
 </html>
