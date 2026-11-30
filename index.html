@@ -197,6 +197,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
       <span id="syncStatusBadge" class="badge badge-gold hidden">Synced</span>
+      <button id="btnLangToggle" class="btn btn-ghost btn-sm" onclick="toggleLanguage()" style="border-color:rgba(96,165,250,0.45); color:#93c5fd;">🌐 English / മലയാളം</button>
       <button id="btnAdminModal" class="btn btn-ghost btn-sm" onclick="openAdminLogin()">Admin</button>
       <button id="btnLogout" class="btn btn-rose btn-sm hidden" onclick="logout()">Logout</button>
     </div>
@@ -2185,6 +2186,213 @@ applyBranding();
 if (STATE.settings.sheetsUrl) {
   loadFromSheets();
 }
+
+// ============================================================================
+// 7. ENGLISH / MALAYALAM BILINGUAL SWITCHER (Zero disruption to existing logic)
+// ============================================================================
+let CURRENT_LANG = localStorage.getItem("HASANIYYA_LANG") || "ml";
+
+const ML_TO_EN = {
+  "സ്റ്റുഡന്റ് ID അല്ലെങ്കിൽ ഉസ്താദ് ID നൽകുക": "Enter Student ID or Ustad ID",
+  "പ്രവേശിക്കുക (Login)": "Login",
+  "ഡെയിലി റുട്ടീൻ": "Daily Routine",
+  "മന്ത്ലി സ്കോർ": "Monthly Score",
+  "ഫീസ് സ്റ്റാറ്റസ്": "Fee Status",
+  "ഡെയിലി റുട്ടീൻ (100)": "Daily Routine (100)",
+  "ഫീസ് & റെസിപ്റ്റ് (GPay)": "Fees & Receipt (GPay)",
+  "ടൈംടേബിൾ & പാഠങ്ങൾ": "Timetable & Lessons",
+  "ഡെയിലി ക്ലാസ് ക്വിസ്": "Daily Class Quiz",
+  "പ്രോഗ്രസ് റിപ്പോർട്ട്": "Progress Report",
+  "ഇന്നത്തെ ഡെയിലി റുട്ടീൻ ചെക്ക്‌ലിസ്റ്റ് (ആകെ 100 പോയിന്റ്)": "Today's Daily Routine Checklist (Total 100 Points)",
+  "ഇന്നത്തെ റുട്ടീൻ സേവ് ചെയ്യുക": "Save Today's Routine",
+  "പ്രതിമാസ ഫീസ് (Family ID സിസ്റ്റം)": "Monthly Fee (Family ID System)",
+  "പരീക്ഷാ ഫീസ് & മറ്റ് ഫണ്ടുകൾ": "Exam Fee & Other Funds",
+  "എന്റെ ഫീസ് റെസിപ്റ്റുകൾ (Digital Receipts)": "My Fee Receipts (Digital Receipts)",
+  "ക്ലാസ് ടൈംടേബിൾ (വെള്ളി അവധി)": "Class Timetable (Friday Holiday)",
+  "ദിവസം": "Day",
+  "വിഷയങ്ങൾ (Malayalam & العربية)": "Subjects (Malayalam & Arabic)",
+  "ഇന്നത്തെ പാഠഭാഗങ്ങളും ഹോംവർക്കും": "Today's Lessons & Homework",
+  "പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ": "Exam Marks, Unit Test & Dictation",
+  "പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & സ്വഭാവ മൂല്യനിർണ്ണയം": "Exam Marks, Unit Test & Conduct Evaluation",
+  "ക്ലാസ് തിരഞ്ഞെടുക്കുക (Select Class)": "Select Class",
+  "ഹാജർ (Attendance)": "Attendance",
+  "പാഠഭാഗങ്ങൾ (Lessons)": "Lessons",
+  "മാർക്ക് & ഡിക്ടേഷൻ": "Marks & Dictation",
+  "സ്വഭാവം & വസ്ത്രധാരണം (100)": "Conduct & Dress Code (100)",
+  "കലണ്ടർ & ഫണ്ട് കളക്ഷൻ": "Calendar & Fund Collection",
+  "വൺ-പേസ്റ്റ് ക്വിസ്": "One-Paste Quiz",
+  "ടൈംടേബിൾ സെറ്റ്": "Set Timetable",
+  "⭐ സദർ മാസ്റ്റർ ഡാഷ്‌ബോർഡ്": "⭐ Sadr Master Dashboard",
+  "ഇന്നത്തെ ഡിജിറ്റൽ ഹാജർ": "Today's Digital Attendance",
+  "വിദ്യാർത്ഥിയുടെ പേര്": "Student Name",
+  "ഹാജർ (Status)": "Attendance Status",
+  "ഹാജർ സേവ് ചെയ്യുക": "Save Attendance",
+  "ഇന്ന് എടുത്ത പാഠഭാഗങ്ങൾ & ഹോംവർക്ക് അപ്‌ഡേറ്റ്": "Today's Covered Lessons & Homework Update",
+  "വിഷയം (Subject - മലയാളം & العربية)": "Subject (Malayalam & Arabic)",
+  "തീയതി": "Date",
+  "ഇന്ന് പഠിപ്പിച്ച പാഠഭാഗം (Topic Covered)": "Topic Covered Today",
+  "ഹോംവർക്ക് / നിർദ്ദേശങ്ങൾ": "Homework / Instructions",
+  "പാഠഭാഗം പോസ്റ്റ് ചെയ്യുക": "Post Lesson Update",
+  "പരീക്ഷാ മാർക്ക്, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ എൻട്രി": "Exam Marks, Unit Test & Dictation Entry",
+  "പരീക്ഷാ വിഭാഗം": "Exam Category",
+  "വിഷയം (Subject)": "Subject",
+  "പരമാവധി മാർക്ക് (Max Marks)": "Max Marks",
+  "വിദ്യാർത്ഥി": "Student",
+  "ലഭിച്ച മാർക്ക്": "Marks Scored",
+  "മാർക്കുകൾ സേവ് ചെയ്യുക": "Save Marks",
+  "മാസാന്ത്യ സ്വഭാവം, വസ്ത്രധാരണം & അച്ചടക്കം (100 മാർക്ക്)": "Monthly Conduct, Dress Code & Discipline (100 Marks)",
+  "പെരുമാറ്റം (40), വസ്ത്രധാരണം/വൃത്തി (30), അച്ചടക്കം/കൃത്യനിഷ്ഠ (30) എന്നിവ ചേർത്ത് 100-ൽ മാർക്ക് നൽകുക.": "Score out of 100 combining Behavior (40), Dress/Neatness (30), and Discipline/Punctuality (30).",
+  "പെരുമാറ്റം (40)": "Behavior (40)",
+  "വസ്ത്രധാരണം (30)": "Dress Code (30)",
+  "അച്ചടക്കം (30)": "Discipline (30)",
+  "ആകെ (100)": "Total (100)",
+  "100-മാർക്ക് മൂല്യനിർണ്ണയം സേവ് ചെയ്യുക": "Save 100-Mark Evaluation",
+  "കലണ്ടർ, പുസ്തകങ്ങൾ & മറ്റ് ക്ലാസ് ഫണ്ട് കളക്ഷൻ": "Calendar, Books & Class Fund Collection",
+  "തുക (₹)": "Amount (₹)",
+  "സ്റ്റാറ്റസ്": "Status",
+  "ആക്ഷൻ": "Action",
+  "വൺ-പേസ്റ്റ് ഡെയിലി ക്വിസ് നിർമ്മാണം (Strict Timer & Tab Lock)": "One-Paste Daily Quiz Builder (Strict Timer & Tab Lock)",
+  "ക്വിസ് തലക്കെട്ട് (Quiz Title)": "Quiz Title",
+  "സമയപരിധി (Timer in Minutes)": "Time Limit (Minutes)",
+  "ചോദ്യങ്ങൾ ഒറ്റയടിക്ക് പേസ്റ്റ് ചെയ്യുക (One-Paste Format):": "Paste Questions at Once (One-Paste Format):",
+  "ക്വിസ് പോസ്റ്റ് ചെയ്യുക": "Publish Quiz",
+  "ക്ലാസ് ടൈംടേബിൾ ക്രമീകരണം (തിങ്കൾ - ഞായർ | വെള്ളി അവധി)": "Class Timetable Setup (Mon - Sun | Friday Holiday)",
+  "ഒന്നാം പിരീഡ് (Period 1)": "Period 1",
+  "രണ്ടാം പിരീഡ് (Period 2)": "Period 2",
+  "ടൈംടേബിൾ സേവ് ചെയ്യുക": "Save Timetable",
+  "ഓരോ ക്ലാസിന്റെയും പരീക്ഷാ ഫീസ് നിയന്ത്രണം (Class-wise Exam Fee)": "Class-wise Exam Fee Control (Std 1 to +2)",
+  "പരീക്ഷാ ഫീസ് സേവ് ചെയ്യുക": "Save Exam Fees",
+  "പുതിയ ഫണ്ട് / കളക്ഷൻ ഇനം ചേർക്കുക (ഉദാ: കലണ്ടർ, ബുക്സ്, ഫെസ്റ്റ് ഫണ്ട്)": "Add New Fund / Collection Item (e.g., Calendar, Books, Fest Fund)",
+  "➕ ഫണ്ട് ചേർക്കുക": "➕ Add Fund",
+  "മാസഫീസ് റിപ്പോർട്ട് (Paid vs Pending & Verification)": "Monthly Fee Report (Paid vs Pending & Verification)",
+  "എല്ലാ വിദ്യാർത്ഥികളും (105)": "All Students (105)",
+  "ഫീസ് അടച്ചവർ (Paid)": "Paid Students",
+  "അടയ്ക്കാനുള്ളവർ (Pending)": "Pending Students",
+  "ക്ലാസ്": "Class",
+  "പേര്": "Name",
+  "രക്ഷിതാവ് & മൊബൈൽ": "Parent & Mobile",
+  "Family ID & തുക": "Family ID & Amount",
+  "എല്ലാ ക്ലാസുകളിലെയും ടോപ്പേഴ്‌സ് (Std 1 to +2 Toppers)": "All Class Toppers (Std 1 to +2)",
+  "ആപ്പിന്റെ പേര്, വർഷം, ലോഗോ, ഉസ്താദുമാർ, വിദ്യാർത്ഥികൾ, സ്കോർ റീസെറ്റ്, Google Sheets എന്നിവ നിയന്ത്രിക്കാം.": "Manage Madrasa Name, Year, Logo, Ustads, Students, Score Reset & Google Sheets.",
+  "സ്ഥാപനം & ലോഗോ": "Institution & Logo",
+  "ഉസ്താദുമാർ": "Ustads",
+  "വിദ്യാർത്ഥികൾ (105) & പ്രൊമോഷൻ": "Students (105) & Promotion",
+  "ഡെയിലി റുട്ടീൻ (100 Pts)": "Daily Routine (100 Pts)",
+  "മദ്രസയുടെ അടിസ്ഥാന വിവരങ്ങളും ലോഗോയും": "Madrasa Basic Details & Logo",
+  "സെറ്റിംഗ്സ് സേവ് ചെയ്യുക": "Save Settings",
+  "ഉസ്താദുമാരുടെ ലിസ്റ്റ് & ലോഗിൻ നിയന്ത്രണം": "Ustads List & Login Control",
+  "വിദ്യാർത്ഥികളുടെ ലിസ്റ്റ് & ക്ലാസ് പ്രൊമോഷൻ": "Students List & Class Promotion",
+  "⬆️ അടുത്ത ക്ലാസിലേക്ക് പ്രൊമോട്ട് ചെയ്യുക": "⬆️ Promote All to Next Class",
+  "രക്ഷിതാവ്": "Parent",
+  "മൊബൈൽ": "Mobile",
+  "ഡെയിലി റുട്ടീൻ ഇനങ്ങളും പോയിന്റുകളും എഡിറ്റ് ചെയ്യുക (100 Points)": "Edit Daily Routine Items & Points (100 Points)",
+  "കിഡ്സ് (Class 1–2)": "Kids (Class 1–2)",
+  "സബ്-ജൂനിയർ (Class 3–4)": "Sub-Junior (Class 3–4)",
+  "ജൂനിയർ (Class 5–7)": "Junior (Class 5–7)",
+  "സീനിയർ (Class 8–10)": "Senior (Class 8–10)",
+  "സൂപ്പർ സീനിയർ (+1 & +2)": "Super Senior (+1 & +2)",
+  "➕ ചേർക്കുക": "➕ Add Item",
+  "Google Sheets Web App URL കണക്ഷൻ": "Google Sheets Web App URL Connection",
+  "URL സേവ് ചെയ്യുക": "Save URL",
+  "🔄 ഇപ്പോൾ Google Sheet-ലേക്ക് Sync ചെയ്യുക": "🔄 Sync Now to Google Sheet",
+  "അഡ്മിൻ ലോഗിൻ (Admin Access)": "Admin Login",
+  "🧹 സ്കോറുകൾ പൂജ്യത്തിലേക്ക് റീസെറ്റ് ചെയ്യുക": "🧹 Reset All Scores to Zero",
+  "അതെ, എല്ലാം 0 ആക്കുക": "Yes, Reset All to 0",
+  "ആകെ വിദ്യാർത്ഥികൾ": "Total Students",
+  "മാസഫീസ് അടച്ചവർ (Paid)": "Monthly Fee Paid",
+  "മാസഫീസ് ബാക്കിയുള്ളവർ": "Monthly Fee Pending",
+  "ആകെ കളക്ഷൻ (Fee + Funds)": "Total Collection (Fee + Funds)",
+  "പരമാവധി": "Max Marks",
+  "മാസം": "Month",
+  "100-മാർക്ക് സ്വഭാവം & വസ്ത്രധാരണ മൂല്യനിർണ്ണയം": "100-Mark Conduct & Dress Code Evaluation",
+  "പരീക്ഷകൾ, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ": "Exams, Unit Tests & Dictation",
+  "ഉത്തരങ്ങൾ സമർപ്പിക്കുക (Submit)": "Submit Answers",
+  "ക്വിസ് ആരംഭിക്കുക (Start Quiz)": "Start Quiz",
+  "ഇന്ന് പുതിയ പാഠഭാഗങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്തിട്ടില്ല.": "No new lessons updated today.",
+  "ഇതുവരെ റെസിപ്റ്റുകൾ ലഭ്യമല്ല.": "No receipts available yet.",
+  "മാർക്കുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.": "No marks added yet.",
+  "മാസാന്ത്യ സ്വഭാവ മാർക്കുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.": "No monthly conduct marks added yet.",
+  "നിങ്ങളുടെ ക്ലാസിന് നിലവിൽ പുതിയ ഡെയിലി ക്വിസ് പോസ്റ്റ് ചെയ്തിട്ടില്ല.": "No new daily quiz posted for your class yet.",
+  "ഈ ക്വിസ് നിങ്ങൾ പൂർത്തിയാക്കിയിട്ടുണ്ട്.": "You have already completed this quiz.",
+  "സുബ്ഹി നിസ്കാരം": "Fajr Prayer (Subhi)",
+  "ളുഹ്ർ നിസ്കാരം": "Dhuhr Prayer",
+  "അസർ നിസ്കാരം": "Asr Prayer",
+  "മഗ്‌രിബ് നിസ്കാരം": "Maghrib Prayer",
+  "ഇശാ നിസ്കാരം": "Isha Prayer",
+  "സുബ്ഹി നിസ്കാരം (ജമാഅത്ത്)": "Fajr Prayer (Jama'ah)",
+  "ളുഹ്ർ നിസ്കാരം (ജമാഅത്ത്)": "Dhuhr Prayer (Jama'ah)",
+  "അസർ നിസ്കാരം (ജമാഅത്ത്)": "Asr Prayer (Jama'ah)",
+  "മഗ്‌രിബ് നിസ്കാരം (ജമാഅത്ത്)": "Maghrib Prayer (Jama'ah)",
+  "ഇശാ നിസ്കാരം (ജമാഅത്ത്)": "Isha Prayer (Jama'ah)",
+  "തഹജ്ജുദ് നിസ്കാരം": "Tahajjud Prayer",
+  "റവാത്തിബ് സുന്നത്തുകൾ": "Rawatib Sunnah Prayers",
+  "ളുഹാ സുന്നത്ത് നിസ്കാരം": "Duha Sunnah Prayer",
+  "ഉമ്മയോടും ഉപ്പയോടും മുതിർന്നവരോടും സലാം പറഞ്ഞു": "Greeted Parents & Elders with Salam",
+  "ഉമ്മയോടും ഉപ്പയോടും സലാം പറഞ്ഞു": "Greeted Mother & Father with Salam",
+  "മുതിർന്നവരെ സഹായിച്ചു / അനുസരിച്ചു": "Helped & Obeyed Elders",
+  "മദ്രസ പാഠങ്ങൾ വീട്ടിൽ വായിച്ചു (15 മിനിറ്റ്)": "Read Madrasa Lessons at Home (15 mins)",
+  "വർക്കുകൾ എഴുതി": "Completed Written Homework",
+  "മദ്രസ പാഠങ്ങൾ വീട്ടിൽ വായിച്ചു & എഴുതി": "Read & Wrote Madrasa Lessons at Home",
+  "ഖുർആൻ പാരായണം (കുറഞ്ഞത് 1 പേജ്)": "Quran Recitation (At least 1 Page)",
+  "മദ്രസ പഠനം & ഹോംവർക്ക് ചെയ്തു": "Madrasa Study & Homework Completed",
+  "ഉമ്മയെ സഹായിച്ചു": "Helped Mother at Home",
+  "ഉറങ്ങുന്നതിന് മുൻപുള്ള ദിക്റുകൾ ചൊല്ലി": "Recited Bedtime Adhkar",
+  "സൂറത്തുൽ മുൽക് പാരായണം ചെയ്തു": "Recited Surah Al-Mulk",
+  "യാസീൻ & ഖുർആൻ പാരായണം": "Surah Yaseen & Quran Recitation",
+  "സ്കൂൾ - മദ്രസ പഠനങ്ങൾ & ഹദ്ദാദ്": "School - Madrasa Studies & Haddad",
+  "അനാവശ്യ മൊബൈൽ ഉപയോഗം ഒഴിവാക്കി": "Avoided Unnecessary Mobile Usage",
+  "ഖുർആൻ പാരായണം & പുസ്തക വായന": "Quran Recitation & Book Reading",
+  "വീട്ടിലെ ഉത്തരവാദിത്തങ്ങൾ നിർവ്വഹിച്ചു": "Fulfilled Family Responsibilities",
+  "സ്ക്രീൻ ടൈം കുറച്ചു": "Reduced Screen Time"
+};
+
+const EN_TO_ML = Object.fromEntries(Object.entries(ML_TO_EN).map(([k, v]) => [v, k]));
+
+function applyLanguageToDOM() {
+  const btn = document.getElementById("btnLangToggle");
+  if (btn) {
+    btn.textContent = CURRENT_LANG === "en" ? "🌐 മലയാളം" : "🌐 English";
+  }
+
+  const dict = CURRENT_LANG === "en" ? ML_TO_EN : EN_TO_ML;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (trimmed && dict[trimmed]) {
+      node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+    }
+  }
+
+  // Handle dynamic prefixes like "ഇന്ന്: X / 100" <-> "Today: X / 100"
+  const todayScoreEl = document.getElementById("stTodayRoutineScore");
+  if (todayScoreEl) {
+    if (CURRENT_LANG === "en") {
+      todayScoreEl.textContent = todayScoreEl.textContent.replace("ഇന്ന്:", "Today:");
+    } else {
+      todayScoreEl.textContent = todayScoreEl.textContent.replace("Today:", "ഇന്ന്:");
+    }
+  }
+}
+
+function toggleLanguage() {
+  CURRENT_LANG = CURRENT_LANG === "ml" ? "en" : "ml";
+  localStorage.setItem("HASANIYYA_LANG", CURRENT_LANG);
+  applyLanguageToDOM();
+}
+
+// Automatically translate dynamically rendered tabs/tables when language is English
+const _langObserver = new MutationObserver(() => {
+  if (CURRENT_LANG === "en") {
+    _langObserver.disconnect();
+    applyLanguageToDOM();
+    _langObserver.observe(document.body, { childList: true, subtree: true });
+  }
+});
+_langObserver.observe(document.body, { childList: true, subtree: true });
+applyLanguageToDOM();
 </script>
+
 </body>
 </html>
