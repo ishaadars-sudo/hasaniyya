@@ -226,7 +226,7 @@
         </label>
         <input type="text" id="loginIdInput" placeholder="Enter Your Login ID" style="text-transform:uppercase; font-weight:700; letter-spacing:1px; text-align:center; font-size:1.05rem;" onkeydown="if(event.key==='Enter') handleLogin()" />
       </div>
-      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1rem;" onclick="handleLogin()">
+      <button id="btnLoginSubmit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1rem;" onclick="handleLogin()">
         പ്രവേശിക്കുക (Login)
       </button>
       <p id="loginError" class="ml" style="color:#fb7185; font-size:0.83rem; margin-top:10px; display:none;"></p>
@@ -1012,7 +1012,6 @@ const DEFAULT_ROUTINES = {
 const STORAGE_KEY = "HASANIYYA_KURIYEDAM_2026_V2";
 
 function buildInitialStudents() {
-  // Group siblings by mobile number (ignoring placeholder 9999999999)
   const phoneMap = {};
   let famCounter = 1;
   RAW_STUDENTS.forEach(r => {
@@ -1061,16 +1060,16 @@ function getDefaultState() {
       { id: "FND-1", title: "മദ്രസ കലണ്ടർ 2026", amount: 50 },
       { id: "FND-2", title: "പാഠപുസ്തക ഫണ്ട്", amount: 150 }
     ],
-    fundEntries: [],      // { id, date, fundId, fundTitle, std, admNo, studentName, amount, status, collectedBy }
-    monthlyFees: [],      // { receiptNo, date, month, familyId, studentNames, admNos, amount, txnId, status, verifiedBy }
-    examFees: [],         // { receiptNo, date, examName, std, admNo, studentName, amount, txnId, status }
-    attendance: {},       // { "YYYY-MM-DD_STD": { admNo: "P"|"A" } }
-    lessons: [],          // { id, date, std, subject, topic, hw, updatedBy }
-    marks: [],            // { id, examType, date, std, admNo, studentName, subject, maxMarks, scoredMarks }
-    conduct: [],          // { month, std, admNo, behavior, dress, discipline, total }
-    quizzes: [],          // { id, std, title, timer, questions: [{q, opts, ans}], createdBy }
-    quizSubmissions: {},  // { "quizId_admNo": { score, total, locked } }
-    routineLogs: {}       // { "YYYY-MM-DD_admNo": ["k1", "k2"] }
+    fundEntries: [],
+    monthlyFees: [],
+    examFees: [],
+    attendance: {},
+    lessons: [],
+    marks: [],
+    conduct: [],
+    quizzes: [],
+    quizSubmissions: {},
+    routineLogs: {}
   };
 }
 
@@ -1080,7 +1079,7 @@ if (STATE && Array.isArray(STATE.students)) {
   if (st504 && st504.std === 1) st504.std = 2;
   STATE.students.forEach(s => { if (typeof s.kusumamMember === "undefined") s.kusumamMember = false; });
 }
-let CURRENT_USER = null; // { role: 'student'|'ustad'|'admin', data }
+let CURRENT_USER = null;
 let quizTimerInterval = null;
 
 function saveState(syncRemote = true) {
@@ -1112,18 +1111,26 @@ function stdLabel(std) {
 }
 
 // ============================================================================
-// 3. AUTHENTICATION (Clean Official Login)
+// 3. AUTHENTICATION (Clean Official Login + Live Sheet Pull)
 // ============================================================================
 
-function handleLogin() {
+async function handleLogin() {
   const raw = document.getElementById("loginIdInput").value.trim().toUpperCase();
   const errEl = document.getElementById("loginError");
+  const btn = document.getElementById("btnLoginSubmit");
   errEl.style.display = "none";
 
   if (!raw) {
     errEl.textContent = "ദയവായി നിങ്ങളുടെ Login ID നൽകുക.";
     errEl.style.display = "block";
     return;
+  }
+
+  // Pull latest updates (funds, deletions, kusumamMember) from Google Sheet before login
+  if (STATE.settings.sheetsUrl) {
+    if (btn) { btn.disabled = true; btn.textContent = "Loading..."; }
+    await loadFromSheets();
+    if (btn) { btn.disabled = false; btn.textContent = CURRENT_LANG === "en" ? "Login" : "പ്രവേശിക്കുക (Login)"; }
   }
 
   // Check Ustad
@@ -1211,7 +1218,6 @@ function computeStudentTotals(admNo) {
     }
   });
 
-  // Monthly champion score = marks + conduct + quiz
   let marksTotal = 0;
   STATE.marks.filter(m => m.admNo === admNo).forEach(m => marksTotal += Number(m.scoredMarks || 0));
 
@@ -1308,12 +1314,11 @@ function saveStudentRoutine() {
   alert("ഇന്നത്തെ ഡെയിലി റുട്ടീൻ പോയിന്റുകൾ വിജയകരമായി സേവ് ചെയ്തു!");
 }
 
-// Family ID Fee Calculation: 1 child=200, 2=300, 3=400, 4=500
 function getFamilyFeeInfo(student, targetMonth = null) {
   const siblings = STATE.students.filter(s => s.familyId === student.familyId);
   const count = siblings.length;
   const amount = 100 + (count * 100);
-  const currentMonth = targetMonth || new Date().toISOString().slice(0, 7); // YYYY-MM
+  const currentMonth = targetMonth || new Date().toISOString().slice(0, 7);
   const paidRec = STATE.monthlyFees.find(f => f.familyId === student.familyId && f.month === currentMonth && f.status === "PAID");
   return { siblings, count, amount, currentMonth, paidRec };
 }
@@ -1353,7 +1358,6 @@ function renderStudentFees() {
     `}
   `;
 
-  // Exam Fee + Custom Funds
   const examFeeAmt = Number(STATE.classExamFees[st.std] ?? 50);
   const examPaid = STATE.examFees.find(e => e.admNo === st.admNo && e.status === "PAID");
 
@@ -1390,7 +1394,6 @@ function renderStudentFees() {
 
   document.getElementById("stExtraFeesBox").innerHTML = extraHtml;
 
-  // All Receipts for this family/student
   const myRecs = STATE.monthlyFees.filter(f => f.familyId === st.familyId);
   const myExamRecs = STATE.examFees.filter(e => e.admNo === st.admNo);
   let recHtml = "";
@@ -1501,7 +1504,6 @@ function renderStudentTimetableAndLessons() {
   `).join("") : `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഇന്ന് പുതിയ പാഠഭാഗങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്തിട്ടില്ല.</p>`;
 }
 
-// Student Quiz with Strict Countdown Timer & Anti-Cheating Tab Lock
 function renderStudentQuiz() {
   const st = CURRENT_USER.data;
   const container = document.getElementById("stQuizContainer");
@@ -1568,7 +1570,6 @@ function startClassQuiz(quizId) {
     <button class="btn btn-emerald" onclick="finishClassQuiz('${quiz.id}', false)">ഉത്തരങ്ങൾ സമർപ്പിക്കുക (Submit)</button>
   `;
 
-  // Anti-cheating visibility listener
   const onVisChange = () => {
     if (document.hidden) {
       document.removeEventListener("visibilitychange", onVisChange);
@@ -1702,7 +1703,6 @@ function renderUstadClassData() {
   const classStudents = STATE.students.filter(s => s.std === std);
   const subs = CLASS_SUBJECTS[std] || [];
 
-  // Render Top 3 Class Toppers for this class
   const top3Title = document.getElementById("ustTop3Title");
   if (top3Title) {
     top3Title.textContent = CURRENT_LANG === "en"
@@ -1728,12 +1728,10 @@ function renderUstadClassData() {
     `).join("") : `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഈ ക്ലാസിൽ വിദ്യാർത്ഥികളില്ല.</p>`;
   }
 
-  // Populate Subject dropdowns
   const subOpts = subs.map(s => `<option value="${s}">${s}</option>`).join("");
   document.getElementById("ustLessonSubject").innerHTML = subOpts;
   document.getElementById("ustMarkSubject").innerHTML = subOpts;
 
-  // Attendance table + Sunnath Kusumam Subscriber toggle
   document.getElementById("ustAttBody").innerHTML = classStudents.map(s => `
     <tr>
       <td>${s.admNo}</td>
@@ -1755,7 +1753,6 @@ function renderUstadClassData() {
 
   renderUstadRoutineStatus();
 
-  // Marks table
   document.getElementById("ustMarksBody").innerHTML = classStudents.map(s => `
     <tr>
       <td>${s.admNo}</td>
@@ -1764,7 +1761,6 @@ function renderUstadClassData() {
     </tr>
   `).join("");
 
-  // Conduct 100-Mark table
   document.getElementById("ustConductBody").innerHTML = classStudents.map(s => `
     <tr>
       <td>${s.admNo}</td>
@@ -1776,12 +1772,10 @@ function renderUstadClassData() {
     </tr>
   `).join("");
 
-  // Fund dropdown & table
   const fundSel = document.getElementById("ustFundSelect");
   fundSel.innerHTML = STATE.customFunds.map(f => `<option value="${f.id}">${f.title} (₹${f.amount})</option>`).join("");
   renderUstadFundTable();
 
-  // Timetable Editor
   const days = ["തിങ്കൾ (Monday)", "ചൊവ്വ (Tuesday)", "ബുധൻ (Wednesday)", "വ്യാഴം (Thursday)", "ശനി (Saturday)", "ഞായർ (Sunday)"];
   const existingTT = STATE.timetables[std] || {};
   document.getElementById("ustTimetableEditorBody").innerHTML = days.map(d => {
@@ -1925,7 +1919,10 @@ function renderUstadFundTable() {
   const std = Number(document.getElementById("ustClassSelect").value);
   const fundId = document.getElementById("ustFundSelect").value;
   const fund = STATE.customFunds.find(f => f.id === fundId);
-  if (!fund) return;
+  if (!fund) {
+    document.getElementById("ustFundBody").innerHTML = "";
+    return;
+  }
 
   const classStudents = STATE.students.filter(s => s.std === std);
   document.getElementById("ustFundBody").innerHTML = classStudents.map(s => {
@@ -1979,7 +1976,8 @@ function publishClassQuiz() {
   const raw = document.getElementById("ustQuizRaw").value.trim();
   if (!title || !raw) return alert("ക്വിസ് തലക്കെട്ടും ചോദ്യങ്ങളും നൽകുക.");
 
-  const questions = raw.split("\n").map(line => {
+  const questions = raw.split("
+").map(line => {
     const parts = line.split("|").map(p => p.trim());
     if (parts.length < 6) return null;
     return {
@@ -2046,19 +2044,17 @@ function renderSadrMaster() {
     <div class="stat-box"><div class="stat-label ml">ആകെ കളക്ഷൻ (Fee + Funds)</div><div class="stat-val" style="color:#fbbf24;">₹${totalMonthlyCollected + customFundTotal}</div></div>
   `;
 
-  // Class-wise Exam Fee Editor (1 to 12)
   let efHtml = "";
   for (let c = 1; c <= 12; c++) {
     efHtml += `
       <div class="stat-box" style="padding:10px;">
         <label style="font-size:0.78rem; color:var(--accent-glow); font-weight:700;">${stdLabel(c)}</label>
-        <input type="number" class="sadr-ef-inp" data-std="${c}" value="${STATE.classExamFees[c] || 50}" style="margin-top:4px; padding:6px 10px;" />
+        <input type="number" class="sadr-ef-inp" data-std="${c}" value="${STATE.classExamFees[c] ?? 50}" style="margin-top:4px; padding:6px 10px;" />
       </div>
     `;
   }
   document.getElementById("sadrExamFeeGrid").innerHTML = efHtml;
 
-  // Item-wise Custom Fund Breakdown (with Delete option)
   document.getElementById("sadrFundBreakdown").innerHTML = STATE.customFunds.map(cf => {
     const entries = STATE.fundEntries.filter(fe => fe.fundId === cf.id && fe.status === "PAID");
     const total = entries.reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -2074,7 +2070,6 @@ function renderSadrMaster() {
     `;
   }).join("");
 
-  // Student Monthly Fee Table (Month-wise filtered)
   const filter = document.getElementById("sadrFeeFilter").value;
   const rows = STATE.students.map(s => {
     const fam = getFamilyFeeInfo(s, selectedMonth);
@@ -2100,7 +2095,6 @@ function renderSadrMaster() {
   }).join("");
   document.getElementById("sadrFeeTableBody").innerHTML = rows;
 
-  // All Class Toppers (1 to 12)
   let topHtml = "";
   for (let c = 1; c <= 12; c++) {
     const list = STATE.students.filter(s => s.std === c).map(s => ({
@@ -2214,12 +2208,12 @@ function switchAdminTab(tabId, btn) {
   btn.classList.add("active");
 }
 
-function handleLogoUpload(ev) {
-  const file = ev.target.files[0];
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById("admSetLogoUrl").value = e.target.result;
+  reader.onload = () => {
+    document.getElementById("admSetLogoUrl").value = reader.result;
   };
   reader.readAsDataURL(file);
 }
@@ -2231,57 +2225,50 @@ function saveGeneralSettings() {
   STATE.settings.upiNumber = document.getElementById("admSetUpi").value.trim() || "9605967226";
   STATE.settings.logoUrl = document.getElementById("admSetLogoUrl").value.trim();
   saveState();
-  alert("മദ്രസയുടെ വിവരങ്ങളും ലോഗോയും അപ്‌ഡേറ്റ് ചെയ്തു!");
+  alert("സ്ഥാപനത്തിന്റെ സെറ്റിംഗ്സും ലോഗോയും സേവ് ചെയ്തു!");
 }
 
 function renderAdminUstads() {
   document.getElementById("admUstadsList").innerHTML = STATE.ustads.map((u, idx) => `
-    <div style="background:var(--bg-card-2); padding:12px; border-radius:12px; margin-bottom:10px; display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:8px; align-items:center;">
+    <div style="background:var(--bg-card-2); padding:12px; border-radius:12px; margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:8px; align-items:center;">
       <input type="text" value="${u.name}" onchange="STATE.ustads[${idx}].name=this.value; saveState();" />
       <input type="text" value="${u.loginId}" onchange="STATE.ustads[${idx}].loginId=this.value.toUpperCase(); saveState();" />
-      <input type="text" value="${u.mobile}" onchange="STATE.ustads[${idx}].mobile=this.value; saveState();" />
       <input type="text" value="${u.classes.join(',')}" onchange="STATE.ustads[${idx}].classes=this.value.split(',').map(Number); saveState();" />
+      <span class="badge badge-gold">${u.role}</span>
     </div>
   `).join("");
 }
 
 function renderAdminStudents() {
   const q = (document.getElementById("admStudentSearch").value || "").toLowerCase();
-  const filtered = STATE.students.filter(s => s.name.toLowerCase().includes(q) || String(s.admNo).includes(q) || s.loginId.toLowerCase().includes(q));
-  document.getElementById("admStudentsBody").innerHTML = filtered.map(s => `
+  const list = STATE.students.filter(s =>
+    s.name.toLowerCase().includes(q) || String(s.admNo).includes(q) || s.loginId.toLowerCase().includes(q)
+  );
+  document.getElementById("admStudentsBody").innerHTML = list.map(s => `
     <tr>
       <td><b>${s.loginId}</b></td>
       <td>${stdLabel(s.std)}</td>
       <td>${s.name}</td>
       <td>${s.father}</td>
       <td>${s.mobile}</td>
-      <td><input type="text" value="${s.familyId}" style="width:95px; padding:4px 8px;" onchange="updateStudentFamilyId(${s.admNo}, this.value)" /></td>
+      <td><span class="badge badge-gold">${s.familyId}</span></td>
       <td>
-        <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:0.8rem;">
+        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
           <input type="checkbox" style="width:16px; height:16px;" ${s.kusumamMember ? 'checked' : ''} onchange="toggleKusumamMember(${s.admNo}, this.checked)" />
-          <span>${s.kusumamMember ? 'മെമ്പർ' : '-'}</span>
+          <span class="ml" style="font-size:0.8rem;">${s.kusumamMember ? '<b style="color:#34d399;">മെമ്പർ</b>' : 'അല്ല'}</span>
         </label>
       </td>
     </tr>
   `).join("");
 }
 
-function updateStudentFamilyId(admNo, newFam) {
-  const st = STATE.students.find(s => s.admNo === admNo);
-  if (st) {
-    st.familyId = newFam.trim().toUpperCase();
-    saveState();
-  }
-}
-
 function promoteAllStudents() {
-  if (!confirm("എല്ലാ വിദ്യാർത്ഥികളെയും അടുത്ത ക്ലാസിലേക്ക് (Std + 1) പ്രൊമോട്ട് ചെയ്യണമോ?")) return;
+  if (!confirm("എല്ലാ വിദ്യാർത്ഥികളെയും അടുത്ത ക്ലാസിലേക്ക് (+1 Class) പ്രൊമോട്ട് ചെയ്യണമോ?")) return;
   STATE.students.forEach(s => {
     if (s.std < 12) s.std += 1;
   });
-  STATE.settings.year = String(Number(STATE.settings.year) + 1);
   saveState();
-  initAdminPortal();
+  renderAdminStudents();
   alert("എല്ലാ വിദ്യാർത്ഥികളെയും അടുത്ത ക്ലാസിലേക്ക് പ്രൊമോട്ട് ചെയ്തു!");
 }
 
@@ -2289,10 +2276,12 @@ function renderAdminRoutines() {
   const cat = document.getElementById("admRoutineCatSelect").value;
   const items = STATE.routines[cat] || [];
   document.getElementById("admRoutineItemsList").innerHTML = items.map((it, idx) => `
-    <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
-      <input type="text" value="${it.text}" onchange="STATE.routines['${cat}'][${idx}].text=this.value; saveState();" />
-      <input type="number" value="${it.pts}" style="width:85px;" onchange="STATE.routines['${cat}'][${idx}].pts=Number(this.value); saveState();" />
-      <button class="btn btn-rose btn-sm" onclick="STATE.routines['${cat}'].splice(${idx},1); saveState(); renderAdminRoutines();">✕</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card-2); padding:9px 12px; border-radius:10px; margin-bottom:6px; gap:8px;">
+      <span class="ml">${it.text}</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="badge badge-gold">${it.pts} pts</span>
+        <button class="btn btn-rose btn-sm" onclick="removeRoutineItem('${cat}', ${idx})">✕</button>
+      </div>
     </div>
   `).join("");
 }
@@ -2302,9 +2291,15 @@ function addAdminRoutineItem() {
   const text = document.getElementById("admNewRoutineText").value.trim();
   const pts = Number(document.getElementById("admNewRoutinePts").value || 10);
   if (!text) return;
-  STATE.routines[cat].push({ id: "R-" + Date.now(), text, pts });
+  STATE.routines[cat].push({ id: cat + "_" + Date.now(), text, pts });
   document.getElementById("admNewRoutineText").value = "";
   document.getElementById("admNewRoutinePts").value = "";
+  saveState();
+  renderAdminRoutines();
+}
+
+function removeRoutineItem(cat, idx) {
+  STATE.routines[cat].splice(idx, 1);
   saveState();
   renderAdminRoutines();
 }
@@ -2326,8 +2321,12 @@ function executeScoreReset() {
   });
   saveState();
   closeModal("resetModal");
-  alert("എല്ലാ വിദ്യാർത്ഥികളുടെയും സ്കോറുകൾ 0 ആക്കി റീസെറ്റ് ചെയ്തു!");
+  alert("എല്ലാ വിദ്യാർത്ഥികളുടെയും സ്കോറുകളും പോയിന്റുകളും 0 ആക്കി റീസെറ്റ് ചെയ്തു!");
 }
+
+// ============================================================================
+// 7. GOOGLE SHEETS TWO-WAY SYNC (Code.gs Bridge)
+// ============================================================================
 
 function saveSheetsUrl() {
   STATE.settings.sheetsUrl = document.getElementById("admSheetsUrl").value.trim();
@@ -2344,232 +2343,146 @@ async function syncNowToSheets(silent = false) {
   const badge = document.getElementById("syncStatusBadge");
   badge.textContent = "Syncing...";
   badge.classList.remove("hidden");
+
   try {
     await fetch(url, {
       method: "POST",
       mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "syncFullState", state: STATE })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "SYNC_ALL", state: STATE })
     });
-    badge.textContent = "✔ Sheet Synced";
+    badge.textContent = "Synced ✔";
     if (!silent) alert("Google Sheet-ലേക്ക് ഡാറ്റ വിജയകരമായി Sync ചെയ്തു!");
-  } catch (e) {
-    badge.textContent = "Sync Error";
-    if (!silent) alert("Sync പരാജയപ്പെട്ടു: " + e.message);
+  } catch (err) {
+    badge.textContent = "Offline Saved";
+    if (!silent) alert("Sync പിശക്: URL പരിശോധിക്കുക.");
   }
 }
 
 async function loadFromSheets() {
   const url = STATE.settings.sheetsUrl;
   if (!url) return;
+  const badge = document.getElementById("syncStatusBadge");
   try {
-    const res = await fetch(url);
+    const res = await fetch(url + "?action=LOAD_ALL&t=" + Date.now());
     const json = await res.json();
-    if (json && json.status === "ok" && json.state) {
-      const savedUrl = STATE.settings.sheetsUrl;
-      STATE = Object.assign(getDefaultState(), json.state);
-      STATE.settings.sheetsUrl = savedUrl;
+    if (json && json.state) {
+      const remote = json.state;
+      const base = getDefaultState();
+      STATE = Object.assign(base, remote);
+      // Preserve explicit empty arrays (e.g. when Sadr Ustad deletes all customFunds)
+      if (Array.isArray(remote.customFunds)) STATE.customFunds = remote.customFunds;
+      if (Array.isArray(remote.fundEntries)) STATE.fundEntries = remote.fundEntries;
+      if (Array.isArray(remote.monthlyFees)) STATE.monthlyFees = remote.monthlyFees;
+      if (Array.isArray(remote.examFees)) STATE.examFees = remote.examFees;
+      if (Array.isArray(remote.students)) {
+        STATE.students = remote.students.map(s => {
+          if (Number(s.admNo) === 504 && s.std === 1) s.std = 2;
+          if (typeof s.kusumamMember === "undefined") s.kusumamMember = false;
+          return s;
+        });
+      }
+      if (remote.classExamFees && typeof remote.classExamFees === "object") {
+        STATE.classExamFees = remote.classExamFees;
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
       applyBranding();
+      if (badge) {
+        badge.textContent = "Synced ✔";
+        badge.classList.remove("hidden");
+      }
     }
   } catch (e) {
-    console.log("Sheet load skipped:", e);
+    console.log("Sheet load skipped or offline:", e);
   }
 }
 
-// Initialize Branding & Sheet Sync on Load
-applyBranding();
-if (STATE.settings.sheetsUrl) {
-  loadFromSheets();
-}
-
 // ============================================================================
-// 7. ENGLISH / MALAYALAM BILINGUAL SWITCHER (Zero disruption to existing logic)
+// 8. FULL BILINGUAL SUPPORT (ENGLISH / MALAYALAM SWITCHER)
 // ============================================================================
 let CURRENT_LANG = localStorage.getItem("HASANIYYA_LANG") || "ml";
 
-const ML_TO_EN = {
-  "സ്റ്റുഡന്റ് ID അല്ലെങ്കിൽ ഉസ്താദ് ID നൽകുക": "Enter Student ID or Ustad ID",
-  "പ്രവേശിക്കുക (Login)": "Login",
-  "ഡെയിലി റുട്ടീൻ": "Daily Routine",
-  "മന്ത്ലി സ്കോർ": "Monthly Score",
-  "ഫീസ് സ്റ്റാറ്റസ്": "Fee Status",
-  "ഡെയിലി റുട്ടീൻ (100)": "Daily Routine (100)",
-  "ഫീസ് & റെസിപ്റ്റ് (GPay)": "Fees & Receipt (GPay)",
-  "ടൈംടേബിൾ & പാഠങ്ങൾ": "Timetable & Lessons",
-  "ഡെയിലി ക്ലാസ് ക്വിസ്": "Daily Class Quiz",
-  "പ്രോഗ്രസ് റിപ്പോർട്ട്": "Progress Report",
-  "📄 പ്രോഗ്രസ് റിപ്പോർട്ട് PDF ഡൗൺലോഡ്": "📄 Download Progress Report PDF",
-  "🏆 ക്ലാസിലെ ആദ്യ 3 ടോപ്പേഴ്‌സ് (Top 3 Class Toppers)": "🏆 Top 3 Class Toppers",
-  "ഇന്നത്തെ ഡെയിലി റുട്ടീൻ ചെക്ക്‌ലിസ്റ്റ് (ആകെ 100 പോയിന്റ്)": "Today's Daily Routine Checklist (Total 100 Points)",
-  "ഇന്നത്തെ റുട്ടീൻ സേവ് ചെയ്യുക": "Save Today's Routine",
-  "പ്രതിമാസ ഫീസ് (Family ID സിസ്റ്റം)": "Monthly Fee (Family ID System)",
-  "പരീക്ഷാ ഫീസ് & മറ്റ് ഫണ്ടുകൾ": "Exam Fee & Other Funds",
-  "എന്റെ ഫീസ് റെസിപ്റ്റുകൾ (Digital Receipts)": "My Fee Receipts (Digital Receipts)",
-  "ക്ലാസ് ടൈംടേബിൾ (വെള്ളി അവധി)": "Class Timetable (Friday Holiday)",
-  "ദിവസം": "Day",
-  "വിഷയങ്ങൾ (Malayalam & العربية)": "Subjects (Malayalam & Arabic)",
-  "ഇന്നത്തെ പാഠഭാഗങ്ങളും ഹോംവർക്കും": "Today's Lessons & Homework",
-  "പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ": "Exam Marks, Unit Test & Dictation",
-  "പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & സ്വഭാവ മൂല്യനിർണ്ണയം": "Exam Marks, Unit Test & Conduct Evaluation",
-  "ക്ലാസ് തിരഞ്ഞെടുക്കുക (Select Class)": "Select Class",
-  "ഹാജർ (Attendance)": "Attendance",
-  "പാഠഭാഗങ്ങൾ (Lessons)": "Lessons",
-  "മാർക്ക് & ഡിക്ടേഷൻ": "Marks & Dictation",
-  "സ്വഭാവം & വസ്ത്രധാരണം (100)": "Conduct & Dress Code (100)",
-  "കലണ്ടർ & ഫണ്ട് കളക്ഷൻ": "Calendar & Fund Collection",
-  "വൺ-പേസ്റ്റ് ക്വിസ്": "One-Paste Quiz",
-  "ടൈംടേബിൾ സെറ്റ്": "Set Timetable",
-  "⭐ സദർ മാസ്റ്റർ ഡാഷ്‌ബോർഡ്": "⭐ Sadr Master Dashboard",
-  "ഇന്നത്തെ ഡിജിറ്റൽ ഹാജർ": "Today's Digital Attendance",
-  "വിദ്യാർത്ഥിയുടെ പേര്": "Student Name",
-  "ഹാജർ (Status)": "Attendance Status",
-  "ഹാജർ സേവ് ചെയ്യുക": "Save Attendance",
-  "ഇന്ന് എടുത്ത പാഠഭാഗങ്ങൾ & ഹോംവർക്ക് അപ്‌ഡേറ്റ്": "Today's Covered Lessons & Homework Update",
-  "വിഷയം (Subject - മലയാളം & العربية)": "Subject (Malayalam & Arabic)",
-  "തീയതി": "Date",
-  "ഇന്ന് പഠിപ്പിച്ച പാഠഭാഗം (Topic Covered)": "Topic Covered Today",
-  "ഹോംവർക്ക് / നിർദ്ദേശങ്ങൾ": "Homework / Instructions",
-  "പാഠഭാഗം പോസ്റ്റ് ചെയ്യുക": "Post Lesson Update",
-  "പരീക്ഷാ മാർക്ക്, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ എൻട്രി": "Exam Marks, Unit Test & Dictation Entry",
-  "പരീക്ഷാ വിഭാഗം": "Exam Category",
-  "വിഷയം (Subject)": "Subject",
-  "പരമാവധി മാർക്ക് (Max Marks)": "Max Marks",
-  "വിദ്യാർത്ഥി": "Student",
-  "ലഭിച്ച മാർക്ക്": "Marks Scored",
-  "മാർക്കുകൾ സേവ് ചെയ്യുക": "Save Marks",
-  "മാസാന്ത്യ സ്വഭാവം, വസ്ത്രധാരണം & അച്ചടക്കം (100 മാർക്ക്)": "Monthly Conduct, Dress Code & Discipline (100 Marks)",
-  "പെരുമാറ്റം (40), വസ്ത്രധാരണം/വൃത്തി (30), അച്ചടക്കം/കൃത്യനിഷ്ഠ (30) എന്നിവ ചേർത്ത് 100-ൽ മാർക്ക് നൽകുക.": "Score out of 100 combining Behavior (40), Dress/Neatness (30), and Discipline/Punctuality (30).",
-  "പെരുമാറ്റം (40)": "Behavior (40)",
-  "വസ്ത്രധാരണം (30)": "Dress Code (30)",
-  "അച്ചടക്കം (30)": "Discipline (30)",
-  "ആകെ (100)": "Total (100)",
-  "100-മാർക്ക് മൂല്യനിർണ്ണയം സേവ് ചെയ്യുക": "Save 100-Mark Evaluation",
-  "കലണ്ടർ, പുസ്തകങ്ങൾ & മറ്റ് ക്ലാസ് ഫണ്ട് കളക്ഷൻ": "Calendar, Books & Class Fund Collection",
-  "തുക (₹)": "Amount (₹)",
-  "സ്റ്റാറ്റസ്": "Status",
-  "ആക്ഷൻ": "Action",
-  "വൺ-പേസ്റ്റ് ഡെയിലി ക്വിസ് നിർമ്മാണം (Strict Timer & Tab Lock)": "One-Paste Daily Quiz Builder (Strict Timer & Tab Lock)",
-  "ക്വിസ് തലക്കെട്ട് (Quiz Title)": "Quiz Title",
-  "സമയപരിധി (Timer in Minutes)": "Time Limit (Minutes)",
-  "ചോദ്യങ്ങൾ ഒറ്റയടിക്ക് പേസ്റ്റ് ചെയ്യുക (One-Paste Format):": "Paste Questions at Once (One-Paste Format):",
-  "ക്വിസ് പോസ്റ്റ് ചെയ്യുക": "Publish Quiz",
-  "ക്ലാസ് ടൈംടേബിൾ ക്രമീകരണം (തിങ്കൾ - ഞായർ | വെള്ളി അവധി)": "Class Timetable Setup (Mon - Sun | Friday Holiday)",
-  "ഒന്നാം പിരീഡ് (Period 1)": "Period 1",
-  "രണ്ടാം പിരീഡ് (Period 2)": "Period 2",
-  "ടൈംടേബിൾ സേവ് ചെയ്യുക": "Save Timetable",
-  "ഓരോ ക്ലാസിന്റെയും പരീക്ഷാ ഫീസ് നിയന്ത്രണം (Class-wise Exam Fee)": "Class-wise Exam Fee Control (Std 1 to +2)",
-  "പരീക്ഷാ ഫീസ് സേവ് ചെയ്യുക": "Save Exam Fees",
-  "പുതിയ ഫണ്ട് / കളക്ഷൻ ഇനം ചേർക്കുക (ഉദാ: കലണ്ടർ, ബുക്സ്, ഫെസ്റ്റ് ഫണ്ട്)": "Add New Fund / Collection Item (e.g., Calendar, Books, Fest Fund)",
-  "➕ ഫണ്ട് ചേർക്കുക": "➕ Add Fund",
-  "മാസഫീസ് റിപ്പോർട്ട് (Paid vs Pending & Verification)": "Monthly Fee Report (Paid vs Pending & Verification)",
-  "എല്ലാ വിദ്യാർത്ഥികളും (105)": "All Students (105)",
-  "ഫീസ് അടച്ചവർ (Paid)": "Paid Students",
-  "അടയ്ക്കാനുള്ളവർ (Pending)": "Pending Students",
-  "ക്ലാസ്": "Class",
-  "പേര്": "Name",
-  "രക്ഷിതാവ് & മൊബൈൽ": "Parent & Mobile",
-  "Family ID & തുക": "Family ID & Amount",
-  "എല്ലാ ക്ലാസുകളിലെയും ടോപ്പേഴ്‌സ് (Std 1 to +2 Toppers)": "All Class Toppers (Std 1 to +2)",
-  "ആപ്പിന്റെ പേര്, വർഷം, ലോഗോ, ഉസ്താദുമാർ, വിദ്യാർത്ഥികൾ, സ്കോർ റീസെറ്റ്, Google Sheets എന്നിവ നിയന്ത്രിക്കാം.": "Manage Madrasa Name, Year, Logo, Ustads, Students, Score Reset & Google Sheets.",
-  "സ്ഥാപനം & ലോഗോ": "Institution & Logo",
-  "ഉസ്താദുമാർ": "Ustads",
-  "വിദ്യാർത്ഥികൾ (105) & പ്രൊമോഷൻ": "Students (105) & Promotion",
-  "ഡെയിലി റുട്ടീൻ (100 Pts)": "Daily Routine (100 Pts)",
-  "മദ്രസയുടെ അടിസ്ഥാന വിവരങ്ങളും ലോഗോയും": "Madrasa Basic Details & Logo",
-  "സെറ്റിംഗ്സ് സേവ് ചെയ്യുക": "Save Settings",
-  "ഉസ്താദുമാരുടെ ലിസ്റ്റ് & ലോഗിൻ നിയന്ത്രണം": "Ustads List & Login Control",
-  "വിദ്യാർത്ഥികളുടെ ലിസ്റ്റ് & ക്ലാസ് പ്രൊമോഷൻ": "Students List & Class Promotion",
-  "⬆️ അടുത്ത ക്ലാസിലേക്ക് പ്രൊമോട്ട് ചെയ്യുക": "⬆️ Promote All to Next Class",
-  "രക്ഷിതാവ്": "Parent",
-  "മൊബൈൽ": "Mobile",
-  "ഡെയിലി റുട്ടീൻ ഇനങ്ങളും പോയിന്റുകളും എഡിറ്റ് ചെയ്യുക (100 Points)": "Edit Daily Routine Items & Points (100 Points)",
-  "കിഡ്സ് (Class 1–2)": "Kids (Class 1–2)",
-  "സബ്-ജൂനിയർ (Class 3–4)": "Sub-Junior (Class 3–4)",
-  "ജൂനിയർ (Class 5–7)": "Junior (Class 5–7)",
-  "സീനിയർ (Class 8–10)": "Senior (Class 8–10)",
-  "സൂപ്പർ സീനിയർ (+1 & +2)": "Super Senior (+1 & +2)",
-  "➕ ചേർക്കുക": "➕ Add Item",
-  "Google Sheets Web App URL കണക്ഷൻ": "Google Sheets Web App URL Connection",
-  "URL സേവ് ചെയ്യുക": "Save URL",
-  "🔄 ഇപ്പോൾ Google Sheet-ലേക്ക് Sync ചെയ്യുക": "🔄 Sync Now to Google Sheet",
-  "അഡ്മിൻ ലോഗിൻ (Admin Access)": "Admin Login",
-  "🧹 സ്കോറുകൾ പൂജ്യത്തിലേക്ക് റീസെറ്റ് ചെയ്യുക": "🧹 Reset All Scores to Zero",
-  "അതെ, എല്ലാം 0 ആക്കുക": "Yes, Reset All to 0",
-  "ആകെ വിദ്യാർത്ഥികൾ": "Total Students",
-  "മാസഫീസ് അടച്ചവർ (Paid)": "Monthly Fee Paid",
-  "മാസഫീസ് ബാക്കിയുള്ളവർ": "Monthly Fee Pending",
-  "ആകെ കളക്ഷൻ (Fee + Funds)": "Total Collection (Fee + Funds)",
-  "പരമാവധി": "Max Marks",
-  "മാസം": "Month",
-  "100-മാർക്ക് സ്വഭാവം & വസ്ത്രധാരണ മൂല്യനിർണ്ണയം": "100-Mark Conduct & Dress Code Evaluation",
-  "പരീക്ഷകൾ, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ": "Exams, Unit Tests & Dictation",
-  "ഉത്തരങ്ങൾ സമർപ്പിക്കുക (Submit)": "Submit Answers",
-  "ക്വിസ് ആരംഭിക്കുക (Start Quiz)": "Start Quiz",
-  "ഇന്ന് പുതിയ പാഠഭാഗങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്തിട്ടില്ല.": "No new lessons updated today.",
-  "ഇതുവരെ റെസിപ്റ്റുകൾ ലഭ്യമല്ല.": "No receipts available yet.",
-  "മാർക്കുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.": "No marks added yet.",
-  "മാസാന്ത്യ സ്വഭാവ മാർക്കുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.": "No monthly conduct marks added yet.",
-  "നിങ്ങളുടെ ക്ലാസിന് നിലവിൽ പുതിയ ഡെയിലി ക്വിസ് പോസ്റ്റ് ചെയ്തിട്ടില്ല.": "No new daily quiz posted for your class yet.",
-  "ഈ ക്വിസ് നിങ്ങൾ പൂർത്തിയാക്കിയിട്ടുണ്ട്.": "You have already completed this quiz.",
-  "സുബ്ഹി നിസ്കാരം": "Fajr Prayer (Subhi)",
-  "ളുഹ്ർ നിസ്കാരം": "Dhuhr Prayer",
-  "അസർ നിസ്കാരം": "Asr Prayer",
-  "മഗ്‌രിബ് നിസ്കാരം": "Maghrib Prayer",
-  "ഇശാ നിസ്കാരം": "Isha Prayer",
-  "സുബ്ഹി നിസ്കാരം (ജമാഅത്ത്)": "Fajr Prayer (Jama'ah)",
-  "ളുഹ്ർ നിസ്കാരം (ജമാഅത്ത്)": "Dhuhr Prayer (Jama'ah)",
-  "അസർ നിസ്കാരം (ജമാഅത്ത്)": "Asr Prayer (Jama'ah)",
-  "മഗ്‌രിബ് നിസ്കാരം (ജമാഅത്ത്)": "Maghrib Prayer (Jama'ah)",
-  "ഇശാ നിസ്കാരം (ജമാഅത്ത്)": "Isha Prayer (Jama'ah)",
-  "തഹജ്ജുദ് നിസ്കാരം": "Tahajjud Prayer",
-  "റവാത്തിബ് സുന്നത്തുകൾ": "Rawatib Sunnah Prayers",
-  "ളുഹാ സുന്നത്ത് നിസ്കാരം": "Duha Sunnah Prayer",
-  "ഉമ്മയോടും ഉപ്പയോടും മുതിർന്നവരോടും സലാം പറഞ്ഞു": "Greeted Parents & Elders with Salam",
-  "ഉമ്മയോടും ഉപ്പയോടും സലാം പറഞ്ഞു": "Greeted Mother & Father with Salam",
-  "മുതിർന്നവരെ സഹായിച്ചു / അനുസരിച്ചു": "Helped & Obeyed Elders",
-  "മദ്രസ പാഠങ്ങൾ വീട്ടിൽ വായിച്ചു (15 മിനിറ്റ്)": "Read Madrasa Lessons at Home (15 mins)",
-  "വർക്കുകൾ എഴുതി": "Completed Written Homework",
-  "മദ്രസ പാഠങ്ങൾ വീട്ടിൽ വായിച്ചു & എഴുതി": "Read & Wrote Madrasa Lessons at Home",
-  "ഖുർആൻ പാരായണം (കുറഞ്ഞത് 1 പേജ്)": "Quran Recitation (At least 1 Page)",
-  "മദ്രസ പഠനം & ഹോംവർക്ക് ചെയ്തു": "Madrasa Study & Homework Completed",
-  "ഉമ്മയെ സഹായിച്ചു": "Helped Mother at Home",
-  "ഉറങ്ങുന്നതിന് മുൻപുള്ള ദിക്റുകൾ ചൊല്ലി": "Recited Bedtime Adhkar",
-  "സൂറത്തുൽ മുൽക് പാരായണം ചെയ്തു": "Recited Surah Al-Mulk",
-  "യാസീൻ & ഖുർആൻ പാരായണം": "Surah Yaseen & Quran Recitation",
-  "സ്കൂൾ - മദ്രസ പഠനങ്ങൾ & ഹദ്ദാദ്": "School - Madrasa Studies & Haddad",
-  "അനാവശ്യ മൊബൈൽ ഉപയോഗം ഒഴിവാക്കി": "Avoided Unnecessary Mobile Usage",
-  "ഖുർആൻ പാരായണം & പുസ്തക വായന": "Quran Recitation & Book Reading",
-  "വീട്ടിലെ ഉത്തരവാദിത്തങ്ങൾ നിർവ്വഹിച്ചു": "Fulfilled Family Responsibilities",
-  "സ്ക്രീൻ ടൈം കുറച്ചു": "Reduced Screen Time"
-};
+const I18N_DICT = [
+  ["സ്റ്റുഡന്റ് ID അല്ലെങ്കിൽ ഉസ്താദ് ID നൽകുക", "Enter Student ID or Ustad ID"],
+  ["പ്രവേശിക്കുക (Login)", "Login"],
+  ["ഡെയിലി റുട്ടീൻ", "Daily Routine"],
+  ["മന്ത്ലി സ്കോർ", "Monthly Score"],
+  ["ഫീസ് സ്റ്റാറ്റസ്", "Fee Status"],
+  ["ഡെയിലി റുട്ടീൻ (100)", "Daily Routine (100)"],
+  ["ഫീസ് & റെസിപ്റ്റ് (GPay)", "Fees & Receipt (GPay)"],
+  ["ടൈംടേബിൾ & പാഠങ്ങൾ", "Timetable & Lessons"],
+  ["ഡെയിലി ക്ലാസ് ക്വിസ്", "Daily Class Quiz"],
+  ["പ്രോഗ്രസ് റിപ്പോർട്ട്", "Progress Report"],
+  ["ഇന്നത്തെ റുട്ടീൻ സേവ് ചെയ്യുക", "Save Today's Routine"],
+  ["പ്രതിമാസ ഫീസ് (Family ID സിസ്റ്റം)", "Monthly Fee (Family ID System)"],
+  ["പരീക്ഷാ ഫീസ് & മറ്റ് ഫണ്ടുകൾ", "Exam Fee & Other Funds"],
+  ["എന്റെ ഫീസ് റെസിപ്റ്റുകൾ (Digital Receipts)", "My Fee Receipts (Digital Receipts)"],
+  ["ക്ലാസ് ടൈംടേബിൾ (വെള്ളി അവധി)", "Class Timetable (Friday Holiday)"],
+  ["ഇന്നത്തെ പാഠഭാഗങ്ങളും ഹോംവർക്കും", "Today's Lessons & Homework"],
+  ["പരീക്ഷാ മാർക്കുകൾ, യൂണിറ്റ് ടെസ്റ്റ് & സ്വഭാവ മൂല്യനിർണ്ണയം", "Exam Marks, Unit Test & Conduct Evaluation"],
+  ["📄 പ്രോഗ്രസ് റിപ്പോർട്ട് PDF ഡൗൺലോഡ്", "📄 Download Progress Report PDF"],
+  ["ക്ലാസ് തിരഞ്ഞെടുക്കുക (Select Class)", "Select Class"],
+  ["ഹാജർ (Attendance)", "Attendance"],
+  ["ഡെയിലി റുട്ടീൻ സ്റ്റാറ്റസ്", "Daily Routine Status"],
+  ["പാഠഭാഗങ്ങൾ (Lessons)", "Lessons"],
+  ["മാർക്ക് & ഡിക്ടേഷൻ", "Marks & Dictation"],
+  ["സ്വഭാവം & വസ്ത്രധാരണം (100)", "Conduct & Dress Code (100)"],
+  ["കലണ്ടർ & ഫണ്ട് കളക്ഷൻ", "Calendar & Fund Collection"],
+  ["വൺ-പേസ്റ്റ് ക്വിസ്", "One-Paste Quiz"],
+  ["ടൈംടേബിൾ സെറ്റ്", "Set Timetable"],
+  ["⭐ സദർ മാസ്റ്റർ ഡാഷ്‌ബോർഡ്", "⭐ Sadr Master Dashboard"],
+  ["ഇന്നത്തെ ഡിജിറ്റൽ ഹാജർ & സുന്നത്ത് കുസുമം മെമ്പർഷിപ്പ്", "Today's Attendance & Sunnath Kusumam Subscriber"],
+  ["ഹാജർ സേവ് ചെയ്യുക", "Save Attendance"],
+  ["വിദ്യാർത്ഥികളുടെ ഡെയിലി റുട്ടീൻ സ്റ്റാറ്റസ് (ഓരോ ദിവസവും ചെയ്ത കാര്യങ്ങൾ)", "Students Daily Routine Status (Daily Completed Activities)"],
+  ["ഇന്ന് എടുത്ത പാഠഭാഗങ്ങൾ & ഹോംവർക്ക് അപ്‌ഡേറ്റ്", "Today's Lessons & Homework Update"],
+  ["പാഠഭാഗം പോസ്റ്റ് ചെയ്യുക", "Post Lesson Update"],
+  ["പരീക്ഷാ മാർക്ക്, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ എൻട്രി", "Exam Marks, Unit Test & Dictation Entry"],
+  ["മാർക്കുകൾ സേവ് ചെയ്യുക", "Save Class Marks"],
+  ["മാസാന്ത്യ സ്വഭാവം, വസ്ത്രധാരണം & അച്ചടക്കം (100 മാർക്ക്)", "Monthly Conduct, Dress Code & Discipline (100 Marks)"],
+  ["100-മാർക്ക് മൂല്യനിർണ്ണയം സേവ് ചെയ്യുക", "Save 100-Mark Conduct Evaluation"],
+  ["കലണ്ടർ, പുസ്തകങ്ങൾ & മറ്റ് ക്ലാസ് ഫണ്ട് കളക്ഷൻ", "Calendar, Books & Class Fund Collection"],
+  ["വൺ-പേസ്റ്റ് ഡെയിലി ക്വിസ് നിർമ്മാണം (Strict Timer & Tab Lock)", "One-Paste Daily Quiz Builder (Strict Timer & Tab Lock)"],
+  ["ക്വിസ് പോസ്റ്റ് ചെയ്യുക", "Publish Quiz"],
+  ["ക്ലാസ് ടൈംടേബിൾ ക്രമീകരണം (തിങ്കൾ - ഞായർ | വെള്ളി അവധി)", "Class Timetable Setup (Mon - Sun | Friday Holiday)"],
+  ["ടൈംടേബിൾ സേവ് ചെയ്യുക", "Save Timetable"],
+  ["ഓരോ ക്ലാസിന്റെയും പരീക്ഷാ ഫീസ് നിയന്ത്രണം (Class-wise Exam Fee)", "Class-wise Exam Fee Control (Std 1 to +2)"],
+  ["🗑️ പരീക്ഷാ കളക്ഷൻ ഒഴിവാക്കുക (Clear)", "🗑️ Clear Exam Fee Collection"],
+  ["പരീക്ഷാ ഫീസ് സേവ് ചെയ്യുക", "Save Exam Fees"],
+  ["പുതിയ ഫണ്ട് / കളക്ഷൻ ഇനം ചേർക്കുക (ഉദാ: കലണ്ടർ, ബുക്സ്, ഫെസ്റ്റ് ഫണ്ട്)", "Add New Fund / Collection Item (Calendar, Books, Fest Fund)"],
+  ["➕ ഫണ്ട് ചേർക്കുക", "➕ Add Fund"],
+  ["മാസഫീസ് റിപ്പോർട്ട് (Paid vs Pending & Verification)", "Monthly Fee Report (Paid vs Pending & Verification)"],
+  ["എല്ലാ ക്ലാസുകളിലെയും ടോപ്പേഴ്‌സ് (Std 1 to +2 Toppers)", "All Class Toppers (Std 1 to +2 Toppers)"],
+  ["സ്ഥാപനം & ലോഗോ", "Institution & Logo"],
+  ["ഉസ്താദുമാർ", "Ustads"],
+  ["വിദ്യാർത്ഥികൾ (105) & പ്രൊമോഷൻ", "Students (105) & Promotion"],
+  ["ഡെയിലി റുട്ടീൻ (100 Pts)", "Daily Routine (100 Pts)"],
+  ["മദ്രസയുടെ അടിസ്ഥാന വിവരങ്ങളും ലോഗോയും", "Madrasa Basic Info & Logo"],
+  ["സെറ്റിംഗ്സ് സേവ് ചെയ്യുക", "Save Settings"],
+  ["ഉസ്താദുമാരുടെ ലിസ്റ്റ് & ലോഗിൻ നിയന്ത്രണം", "Ustad List & Login Control"],
+  ["വിദ്യാർത്ഥികളുടെ ലിസ്റ്റ് & ക്ലാസ് പ്രൊമോഷൻ", "Student List & Class Promotion"],
+  ["⬆️ അടുത്ത ക്ലാസിലേക്ക് പ്രൊമോട്ട് ചെയ്യുക", "⬆️ Promote All to Next Class"],
+  ["ഡെയിലി റുട്ടീൻ ഇനങ്ങളും പോയിന്റുകളും എഡിറ്റ് ചെയ്യുക (100 Points)", "Edit Daily Routine Items & Points (100 Points)"],
+  ["➕ ചേർക്കുക", "➕ Add Item"]
+];
 
-const EN_TO_ML = Object.fromEntries(Object.entries(ML_TO_EN).map(([k, v]) => [v, k]));
-
-function applyLanguageToDOM() {
+function applyLanguageUI() {
   const btn = document.getElementById("btnLangToggle");
-  if (btn) {
-    btn.textContent = CURRENT_LANG === "en" ? "🌐 മലയാളം" : "🌐 English";
-  }
+  if (btn) btn.textContent = CURRENT_LANG === "en" ? "🌐 മലയാളം (ML)" : "🌐 English (EN)";
 
-  const dict = CURRENT_LANG === "en" ? ML_TO_EN : EN_TO_ML;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
   let node;
   while ((node = walker.nextNode())) {
     const raw = node.nodeValue;
     const trimmed = raw.trim();
-    if (trimmed && dict[trimmed]) {
-      node.nodeValue = raw.replace(trimmed, dict[trimmed]);
-    }
-  }
-
-  // Handle dynamic prefixes like "ഇന്ന്: X / 100" <-> "Today: X / 100"
-  const todayScoreEl = document.getElementById("stTodayRoutineScore");
-  if (todayScoreEl) {
-    if (CURRENT_LANG === "en") {
-      todayScoreEl.textContent = todayScoreEl.textContent.replace("ഇന്ന്:", "Today:");
-    } else {
-      todayScoreEl.textContent = todayScoreEl.textContent.replace("Today:", "ഇന്ന്:");
+    if (!trimmed) continue;
+    for (const [ml, en] of I18N_DICT) {
+      if (CURRENT_LANG === "en" && trimmed === ml) {
+        node.nodeValue = raw.replace(ml, en);
+        break;
+      } else if (CURRENT_LANG === "ml" && trimmed === en) {
+        node.nodeValue = raw.replace(en, ml);
+        break;
+      }
     }
   }
 }
@@ -2577,20 +2490,14 @@ function applyLanguageToDOM() {
 function toggleLanguage() {
   CURRENT_LANG = CURRENT_LANG === "ml" ? "en" : "ml";
   localStorage.setItem("HASANIYYA_LANG", CURRENT_LANG);
-  applyLanguageToDOM();
+  applyLanguageUI();
+  if (CURRENT_USER && CURRENT_USER.role === "ustad") renderUstadClassData();
 }
 
-// Automatically translate dynamically rendered tabs/tables when language is English
-const _langObserver = new MutationObserver(() => {
-  if (CURRENT_LANG === "en") {
-    _langObserver.disconnect();
-    applyLanguageToDOM();
-    _langObserver.observe(document.body, { childList: true, subtree: true });
-  }
-});
-_langObserver.observe(document.body, { childList: true, subtree: true });
-applyLanguageToDOM();
+// Initial boot
+applyBranding();
+applyLanguageUI();
+loadFromSheets();
 </script>
-
 </body>
 </html>
