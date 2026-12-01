@@ -240,6 +240,7 @@
         <div>
           <span class="badge badge-gold" id="stClassBadge">Class 1 - A</span>
           <span class="badge badge-paid" id="stRankBadge" style="margin-left:6px;">Class Rank: #1</span>
+          <span class="badge badge-gold hidden" id="stKusumamBadge" style="margin-left:6px; background:rgba(16,185,129,0.22); color:#6ee7b7; border-color:rgba(16,185,129,0.5);">📖 സുന്നത്ത് കുസുമം മെമ്പർ (Subscriber)</span>
           <h2 id="stName" style="font-size:1.35rem; font-weight:800; margin-top:6px;">STUDENT NAME</h2>
           <p id="stMeta" style="font-size:0.84rem; color:var(--text-muted);">Adm No: 000 | Reg No: 000 | Father: Name</p>
         </div>
@@ -361,6 +362,7 @@
 
     <div class="tabs" id="ustTabsBar">
       <button class="tab-btn active" onclick="switchUstadTab('ustTabAtt', this)">ഹാജർ (Attendance)</button>
+      <button class="tab-btn" onclick="switchUstadTab('ustTabRoutineView', this)">ഡെയിലി റുട്ടീൻ സ്റ്റാറ്റസ്</button>
       <button class="tab-btn" onclick="switchUstadTab('ustTabLessons', this)">പാഠഭാഗങ്ങൾ (Lessons)</button>
       <button class="tab-btn" onclick="switchUstadTab('ustTabMarks', this)">മാർക്ക് & ഡിക്ടേഷൻ</button>
       <button class="tab-btn" onclick="switchUstadTab('ustTabConduct', this)">സ്വഭാവം & വസ്ത്രധാരണം (100)</button>
@@ -374,16 +376,39 @@
     <div id="ustTabAtt" class="ust-tab">
       <div class="card">
         <div class="card-title">
-          <span class="ml">ഇന്നത്തെ ഡിജിറ്റൽ ഹാജർ</span>
+          <span class="ml">ഇന്നത്തെ ഡിജിറ്റൽ ഹാജർ & സുന്നത്ത് കുസുമം മെമ്പർഷിപ്പ്</span>
           <input type="date" id="ustAttDate" style="width:auto;" />
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Adm No</th><th>വിദ്യാർത്ഥിയുടെ പേര്</th><th>ഹാജർ (Status)</th></tr></thead>
+            <thead><tr><th>Adm No</th><th>വിദ്യാർത്ഥിയുടെ പേര്</th><th>സുന്നത്ത് കുസുമം</th><th>ഹാജർ (Status)</th></tr></thead>
             <tbody id="ustAttBody"></tbody>
           </table>
         </div>
         <button class="btn btn-emerald" style="margin-top:12px;" onclick="saveAttendance()">ഹാജർ സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+
+    <!-- Ustad Tab 1B: Daily Routine Status Viewer -->
+    <div id="ustTabRoutineView" class="ust-tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span class="ml">വിദ്യാർത്ഥികളുടെ ഡെയിലി റുട്ടീൻ സ്റ്റാറ്റസ് (ഓരോ ദിവസവും ചെയ്ത കാര്യങ്ങൾ)</span>
+          <input type="date" id="ustRoutineDate" style="width:auto;" onchange="renderUstadRoutineStatus()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Adm No</th>
+                <th>വിദ്യാർത്ഥിയുടെ പേര്</th>
+                <th>ഇന്നത്തെ പോയിന്റ്</th>
+                <th>ചെയ്ത കാര്യങ്ങൾ (Completed Activities)</th>
+              </tr>
+            </thead>
+            <tbody id="ustRoutineStatusBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -539,7 +564,10 @@
       <div class="card">
         <div class="card-title">
           <span class="ml">ഓരോ ക്ലാസിന്റെയും പരീക്ഷാ ഫീസ് നിയന്ത്രണം (Class-wise Exam Fee)</span>
-          <button class="btn btn-emerald btn-sm" onclick="saveClassExamFees()">പരീക്ഷാ ഫീസ് സേവ് ചെയ്യുക</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-rose btn-sm" onclick="clearAllExamFees()">🗑️ പരീക്ഷാ കളക്ഷൻ ഒഴിവാക്കുക (Clear)</button>
+            <button class="btn btn-emerald btn-sm" onclick="saveClassExamFees()">പരീക്ഷാ ഫീസ് സേവ് ചെയ്യുക</button>
+          </div>
         </div>
         <div class="grid-4" id="sadrExamFeeGrid"></div>
       </div>
@@ -659,7 +687,7 @@
         </div>
         <div class="table-wrap" style="max-height:380px;">
           <table>
-            <thead><tr><th>Login ID</th><th>Std</th><th>പേര്</th><th>രക്ഷിതാവ്</th><th>മൊബൈൽ</th><th>Family ID</th></tr></thead>
+            <thead><tr><th>Login ID</th><th>Std</th><th>പേര്</th><th>രക്ഷിതാവ്</th><th>മൊബൈൽ</th><th>Family ID</th><th>സുന്നത്ത് കുസുമം</th></tr></thead>
             <tbody id="admStudentsBody"></tbody>
           </table>
         </div>
@@ -849,7 +877,7 @@ const RAW_STUDENTS = [
   [80,2,"A",499,"09-04-2025","2505656002","AYISHA HANNA.A","SAMEER.A","12-05-2019","F","9995392168","A-M"],
   [81,1,"A",500,"09-04-2025","2505656003","AYISHA AZMIN.P","ASIF.P","27-02-2020","F","9847992234","A-M"],
   [82,2,"A",503,"09-04-2025","2505656006","AYISHA HANNA P","MUHAMMAD SHAFEEQ","18-06-2020","F","9526951000","A-M"],
-  [83,1,"A",504,"09-04-2025","2505656007","AMEEN MUHAMMED NP","MUHAMMAD MUSTHAFA NP","12-09-2019","M","9895492310","A-M"],
+  [83,2,"A",504,"09-04-2025","2505656007","AMEEN MUHAMMED NP","MUHAMMAD MUSTHAFA NP","12-09-2019","M","9895492310","A-M"],
   [84,1,"A",505,"09-04-2025","2505656008","FATHIMA RIYA ADUMARI","ABDUL JALEEL A","20-10-2018","F","9048542142","A-M"],
   [85,3,"A",507,"09-04-2025","2505656010","FATHIMA NASHA PK","ABDUL SAMEER PK","20-09-2018","F","7560998847","A-M"],
   [86,6,"A",510,"09-04-2025","2505656013","AYISHA SHAHANA UK","ABDUSSALAM","28-06-2013","F","8129229279","A-M"],
@@ -1006,6 +1034,7 @@ function buildInitialStudents() {
     name: r[6], father: r[7], dob: r[8], gender: r[9], mobile: r[10], lm: r[11],
     loginId: "HS" + r[3],
     familyId: admToFam[r[3]] || ("FAM-S" + r[3]),
+    kusumamMember: false,
     routineScore: 0,
     quizScore: 0,
     marksScore: 0,
@@ -1046,6 +1075,11 @@ function getDefaultState() {
 }
 
 let STATE = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || getDefaultState();
+if (STATE && Array.isArray(STATE.students)) {
+  const st504 = STATE.students.find(s => Number(s.admNo) === 504);
+  if (st504 && st504.std === 1) st504.std = 2;
+  STATE.students.forEach(s => { if (typeof s.kusumamMember === "undefined") s.kusumamMember = false; });
+}
 let CURRENT_USER = null; // { role: 'student'|'ustad'|'admin', data }
 let quizTimerInterval = null;
 
@@ -1209,6 +1243,8 @@ function initStudentPortal() {
 
   document.getElementById("stClassBadge").textContent = `${stdLabel(st.std)} - ${st.div}`;
   document.getElementById("stRankBadge").textContent = `Class Rank: #${rankInfo.rank} / ${rankInfo.total}`;
+  const kusBadge = document.getElementById("stKusumamBadge");
+  if (kusBadge) kusBadge.classList.toggle("hidden", !st.kusumamMember);
   document.getElementById("stName").textContent = st.name;
   document.getElementById("stMeta").textContent = `ID: ${st.loginId} | Adm No: ${st.admNo} | Reg No: ${st.regNo} | Father: ${st.father}`;
   document.getElementById("stRoutinePts").textContent = totals.routine;
@@ -1318,10 +1354,10 @@ function renderStudentFees() {
   `;
 
   // Exam Fee + Custom Funds
-  const examFeeAmt = STATE.classExamFees[st.std] || 50;
+  const examFeeAmt = Number(STATE.classExamFees[st.std] ?? 50);
   const examPaid = STATE.examFees.find(e => e.admNo === st.admNo && e.status === "PAID");
 
-  let extraHtml = `
+  let extraHtml = examFeeAmt > 0 ? `
     <div style="background:var(--bg-card-2); padding:12px; border-radius:12px; margin-bottom:10px; border:1px solid var(--border-soft);">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong class="ml">പരീക്ഷാ ഫീസ് (${stdLabel(st.std)})</strong>
@@ -1337,7 +1373,7 @@ function renderStudentFees() {
         </div>
       `}
     </div>
-  `;
+  ` : "";
 
   STATE.customFunds.forEach(cf => {
     const entry = STATE.fundEntries.find(fe => fe.fundId === cf.id && fe.admNo === st.admNo && fe.status === "PAID");
@@ -1646,6 +1682,7 @@ function initUstadPortal() {
 
   const today = new Date().toISOString().slice(0, 10);
   document.getElementById("ustAttDate").value = today;
+  if (document.getElementById("ustRoutineDate")) document.getElementById("ustRoutineDate").value = today;
   document.getElementById("ustLessonDate").value = today;
   document.getElementById("ustConductMonth").value = today.slice(0, 7);
 
@@ -1696,11 +1733,17 @@ function renderUstadClassData() {
   document.getElementById("ustLessonSubject").innerHTML = subOpts;
   document.getElementById("ustMarkSubject").innerHTML = subOpts;
 
-  // Attendance table
+  // Attendance table + Sunnath Kusumam Subscriber toggle
   document.getElementById("ustAttBody").innerHTML = classStudents.map(s => `
     <tr>
       <td>${s.admNo}</td>
       <td><b>${s.name}</b></td>
+      <td>
+        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:0.82rem;">
+          <input type="checkbox" style="width:16px; height:16px;" ${s.kusumamMember ? 'checked' : ''} onchange="toggleKusumamMember(${s.admNo}, this.checked)" />
+          <span class="ml">${s.kusumamMember ? '<b style="color:#34d399;">മെമ്പർ ✔</b>' : 'അല്ല'}</span>
+        </label>
+      </td>
       <td>
         <select data-adm="${s.admNo}" class="att-sel" style="width:auto; padding:5px 10px;">
           <option value="P">Present (ഹാജർ)</option>
@@ -1709,6 +1752,8 @@ function renderUstadClassData() {
       </td>
     </tr>
   `).join("");
+
+  renderUstadRoutineStatus();
 
   // Marks table
   document.getElementById("ustMarksBody").innerHTML = classStudents.map(s => `
@@ -1746,6 +1791,50 @@ function renderUstadClassData() {
         <td><b>${d}</b></td>
         <td><select class="tt-p1" data-day="${d}">${subs.map(s => `<option value="${s}" ${p[0]===s?'selected':''}>${s}</option>`).join("")}</select></td>
         <td><select class="tt-p2" data-day="${d}">${subs.map(s => `<option value="${s}" ${p[1]===s?'selected':''}>${s}</option>`).join("")}</select></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function toggleKusumamMember(admNo, isMember) {
+  const st = STATE.students.find(s => s.admNo === admNo);
+  if (!st) return;
+  st.kusumamMember = Boolean(isMember);
+  saveState();
+  renderUstadClassData();
+  if (!document.getElementById("viewAdmin").classList.contains("hidden")) renderAdminStudents();
+}
+
+function renderUstadRoutineStatus() {
+  const tbody = document.getElementById("ustRoutineStatusBody");
+  if (!tbody) return;
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const dateInp = document.getElementById("ustRoutineDate");
+  const selDate = (dateInp && dateInp.value) ? dateInp.value : new Date().toISOString().slice(0, 10);
+  const classStudents = STATE.students.filter(s => s.std === std);
+  const catKey = getRoutineCategory(std).key;
+  const routineItems = STATE.routines[catKey] || [];
+
+  tbody.innerHTML = classStudents.map(s => {
+    const logKey = `${selDate}_${s.admNo}`;
+    const checkedIds = STATE.routineLogs[logKey] || [];
+    let pts = 0;
+    const doneLabels = [];
+    checkedIds.forEach(cid => {
+      const it = routineItems.find(x => x.id === cid);
+      if (it) {
+        pts += Number(it.pts || 0);
+        doneLabels.push(`<span class="badge badge-paid" style="margin:2px;">✔ ${it.text} (+${it.pts})</span>`);
+      }
+    });
+    return `
+      <tr>
+        <td>${s.admNo}</td>
+        <td><b>${s.name}</b></td>
+        <td><span class="badge ${pts > 0 ? 'badge-gold' : 'badge-pending'}">${pts} / 100</span></td>
+        <td class="ml" style="white-space:normal;">
+          ${doneLabels.length ? doneLabels.join(" ") : '<span style="color:var(--text-muted); font-size:0.82rem;">ഈ ദിവസം റുട്ടീൻ രേഖപ്പെടുത്തിയിട്ടില്ല</span>'}
+        </td>
       </tr>
     `;
   }).join("");
@@ -1969,14 +2058,18 @@ function renderSadrMaster() {
   }
   document.getElementById("sadrExamFeeGrid").innerHTML = efHtml;
 
-  // Item-wise Custom Fund Breakdown
+  // Item-wise Custom Fund Breakdown (with Delete option)
   document.getElementById("sadrFundBreakdown").innerHTML = STATE.customFunds.map(cf => {
     const entries = STATE.fundEntries.filter(fe => fe.fundId === cf.id && fe.status === "PAID");
     const total = entries.reduce((s, e) => s + Number(e.amount || 0), 0);
     return `
-      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card-2); padding:10px 14px; border-radius:10px; margin-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card-2); padding:10px 14px; border-radius:10px; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
         <span class="ml"><b>${cf.title}</b> (ഒരാൾക്ക് ₹${cf.amount})</span>
-        <span><span class="badge badge-paid">${entries.length} പേർ നൽകി</span> &nbsp; <strong style="color:#fbbf24;">ആകെ: ₹${total}</strong></span>
+        <span style="display:flex; align-items:center; gap:8px;">
+          <span class="badge badge-paid">${entries.length} പേർ നൽകി</span>
+          <strong style="color:#fbbf24;">ആകെ: ₹${total}</strong>
+          <button class="btn btn-rose btn-sm" onclick="deleteCustomFund('${cf.id}')">🗑️ Delete</button>
+        </span>
       </div>
     `;
   }).join("");
@@ -2035,6 +2128,25 @@ function saveClassExamFees() {
   });
   saveState();
   alert("എല്ലാ ക്ലാസുകളുടെയും പരീക്ഷാ ഫീസ് അപ്‌ഡേറ്റ് ചെയ്തു!");
+}
+
+function deleteCustomFund(fundId) {
+  const fund = STATE.customFunds.find(f => f.id === fundId);
+  if (!fund) return;
+  if (!confirm(`"${fund.title}" എന്ന കളക്ഷൻ പൂർണ്ണമായും ഡിലീറ്റ് ചെയ്യണമോ?`)) return;
+  STATE.customFunds = STATE.customFunds.filter(f => f.id !== fundId);
+  STATE.fundEntries = STATE.fundEntries.filter(fe => fe.fundId !== fundId);
+  saveState();
+  renderSadrMaster();
+  renderUstadClassData();
+}
+
+function clearAllExamFees() {
+  if (!confirm("നിലവിലെ പരീക്ഷാ ഫീസ് കളക്ഷൻ ഒഴിവാക്കണമോ? (എല്ലാ ക്ലാസുകളിലെയും തുക 0 ആകും)")) return;
+  for (let c = 1; c <= 12; c++) STATE.classExamFees[c] = 0;
+  STATE.examFees = [];
+  saveState();
+  renderSadrMaster();
 }
 
 function addNewCustomFund() {
@@ -2144,6 +2256,12 @@ function renderAdminStudents() {
       <td>${s.father}</td>
       <td>${s.mobile}</td>
       <td><input type="text" value="${s.familyId}" style="width:95px; padding:4px 8px;" onchange="updateStudentFamilyId(${s.admNo}, this.value)" /></td>
+      <td>
+        <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:0.8rem;">
+          <input type="checkbox" style="width:16px; height:16px;" ${s.kusumamMember ? 'checked' : ''} onchange="toggleKusumamMember(${s.admNo}, this.checked)" />
+          <span>${s.kusumamMember ? 'മെമ്പർ' : '-'}</span>
+        </label>
+      </td>
     </tr>
   `).join("");
 }
