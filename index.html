@@ -1976,8 +1976,7 @@ function publishClassQuiz() {
   const raw = document.getElementById("ustQuizRaw").value.trim();
   if (!title || !raw) return alert("ക്വിസ് തലക്കെട്ടും ചോദ്യങ്ങളും നൽകുക.");
 
-  const questions = raw.split("
-").map(line => {
+  const questions = raw.split("\n").map(line => {
     const parts = line.split("|").map(p => p.trim());
     if (parts.length < 6) return null;
     return {
@@ -2349,7 +2348,7 @@ async function syncNowToSheets(silent = false) {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "SYNC_ALL", state: STATE })
+      body: JSON.stringify({ action: "syncFullState", state: STATE })
     });
     badge.textContent = "Synced ✔";
     if (!silent) alert("Google Sheet-ലേക്ക് ഡാറ്റ വിജയകരമായി Sync ചെയ്തു!");
