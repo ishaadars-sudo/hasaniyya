@@ -207,6 +207,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
       <span id="syncStatusBadge" class="badge badge-gold hidden">Synced</span>
+      <button id="btnRefreshSync" class="btn btn-ghost btn-sm" onclick="loadFromSheets(true)" title="Latest Data Sync">🔄 Sync</button>
       <button id="btnLangToggle" class="btn btn-ghost btn-sm" onclick="toggleLanguage()" style="border-color:rgba(96,165,250,0.45); color:#93c5fd;">🌐 English / മലയാളം</button>
       <button id="btnAdminModal" class="btn btn-ghost btn-sm" onclick="openAdminLogin()">Admin</button>
       <button id="btnLogout" class="btn btn-rose btn-sm hidden" onclick="logout()">Logout</button>
@@ -1050,7 +1051,7 @@ function getDefaultState() {
       year: "2026",
       upiNumber: "9605967226",
       logoUrl: "",
-      sheetsUrl: ""
+      sheetsUrl: "https://script.google.com/macros/s/AKfycbxrRy3kaLEmWheYgNiRvpdXuXJd_VJMwcUdubFlLNrSH4rjHXGlBD4989apzvaipUyFBQ/exec"
     },
     ustads: DEFAULT_USTADS,
     students: buildInitialStudents(),
@@ -1072,7 +1073,10 @@ function getDefaultState() {
   };
 }
 
+const DEFAULT_SHEETS_URL = "https://script.google.com/macros/s/AKfycbxrRy3kaLEmWheYgNiRvpdXuXJd_VJMwcUdubFlLNrSH4rjHXGlBD4989apzvaipUyFBQ/exec";
 let STATE = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || getDefaultState();
+if (!STATE.settings) STATE.settings = getDefaultState().settings;
+if (!STATE.settings.sheetsUrl) STATE.settings.sheetsUrl = DEFAULT_SHEETS_URL;
 if (STATE && Array.isArray(STATE.students)) {
   const st504 = STATE.students.find(s => Number(s.admNo) === 504);
   if (st504 && st504.std === 1) st504.std = 2;
@@ -1081,10 +1085,12 @@ if (STATE && Array.isArray(STATE.students)) {
 let CURRENT_USER = null;
 let quizTimerInterval = null;
 
+let LAST_LOCAL_SAVE_TS = 0;
 function saveState(syncRemote = true) {
+  LAST_LOCAL_SAVE_TS = Date.now();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
   applyBranding();
-  if (syncRemote && STATE.settings.sheetsUrl) {
+  if (syncRemote && (STATE.settings.sheetsUrl || DEFAULT_SHEETS_URL)) {
     syncNowToSheets(true);
   }
 }
@@ -1294,6 +1300,7 @@ function switchStudentTab(tabId, btn) {
   document.getElementById(tabId).classList.remove("hidden");
   btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
+  loadFromSheets(true);
 }
 
 function renderStudentRoutine() {
@@ -1749,6 +1756,7 @@ function switchUstadTab(tabId, btn) {
   document.getElementById(tabId).classList.remove("hidden");
   btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
+  loadFromSheets(true);
 }
 
 function renderUstadClassData() {
@@ -2426,7 +2434,7 @@ async function syncNowToSheets(silent = false) {
     await fetch(url, {
       method: "POST",
       mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "syncFullState", state: STATE })
     });
     badge.textContent = "Synced ✔";
@@ -2437,36 +2445,52 @@ async function syncNowToSheets(silent = false) {
   }
 }
 
-async function loadFromSheets() {
-  const url = STATE.settings.sheetsUrl;
+async function loadFromSheets(refreshUI = false) {
+  if (Date.now() - LAST_LOCAL_SAVE_TS < 4000) return;
+  const url = STATE.settings.sheetsUrl || DEFAULT_SHEETS_URL;
   if (!url) return;
   const badge = document.getElementById("syncStatusBadge");
+  if (badge) {
+    badge.textContent = "Syncing...";
+    badge.classList.remove("hidden");
+  }
   try {
     const res = await fetch(url + "?action=LOAD_ALL&t=" + Date.now());
     const json = await res.json();
     if (json && json.state) {
       const remote = json.state;
       const base = getDefaultState();
+      const savedUrl = STATE.settings.sheetsUrl || DEFAULT_SHEETS_URL;
       STATE = Object.assign(base, remote);
-      // Preserve explicit empty arrays & filter out any deleted funds
+      if (!STATE.settings) STATE.settings = base.settings;
+      if (!STATE.settings.sheetsUrl) STATE.settings.sheetsUrl = savedUrl;
+
       const delIds = Array.isArray(remote.deletedFundIds) ? remote.deletedFundIds : (STATE.deletedFundIds || []);
       STATE.deletedFundIds = delIds;
-      if (Array.isArray(remote.customFunds)) {
-        STATE.customFunds = remote.customFunds.filter(f => !delIds.includes(f.id));
-      } else {
-        STATE.customFunds = [];
-      }
-      if (Array.isArray(remote.fundEntries)) {
-        STATE.fundEntries = remote.fundEntries.filter(fe => !delIds.includes(fe.fundId));
-      } else {
-        STATE.fundEntries = [];
-      }
+      STATE.customFunds = Array.isArray(remote.customFunds) ? remote.customFunds.filter(f => !delIds.includes(f.id)) : [];
+      STATE.fundEntries = Array.isArray(remote.fundEntries) ? remote.fundEntries.filter(fe => !delIds.includes(fe.fundId)) : [];
       if (remote.classRoutines && typeof remote.classRoutines === "object") {
         STATE.classRoutines = remote.classRoutines;
       }
+      if (remote.routineLogs && typeof remote.routineLogs === "object") {
+        STATE.routineLogs = remote.routineLogs;
+      }
+      if (Array.isArray(remote.lessons)) STATE.lessons = remote.lessons;
+      if (Array.isArray(remote.marks)) STATE.marks = remote.marks;
+      if (Array.isArray(remote.conduct)) STATE.conduct = remote.conduct;
+      if (Array.isArray(remote.quizzes)) STATE.quizzes = remote.quizzes;
+      if (remote.quizSubmissions && typeof remote.quizSubmissions === "object") {
+        STATE.quizSubmissions = remote.quizSubmissions;
+      }
+      if (remote.timetables && typeof remote.timetables === "object") {
+        STATE.timetables = remote.timetables;
+      }
+      if (remote.attendance && typeof remote.attendance === "object") {
+        STATE.attendance = remote.attendance;
+      }
       if (Array.isArray(remote.monthlyFees)) STATE.monthlyFees = remote.monthlyFees;
       if (Array.isArray(remote.examFees)) STATE.examFees = remote.examFees;
-      if (Array.isArray(remote.students)) {
+      if (Array.isArray(remote.students) && remote.students.length > 0) {
         STATE.students = remote.students.map(s => {
           if (Number(s.admNo) === 504 && s.std === 1) s.std = 2;
           if (typeof s.kusumamMember === "undefined") s.kusumamMember = false;
@@ -2482,9 +2506,27 @@ async function loadFromSheets() {
         badge.textContent = "Synced ✔";
         badge.classList.remove("hidden");
       }
+      if (refreshUI && CURRENT_USER) {
+        if (CURRENT_USER.role === "student") {
+          const freshSt = STATE.students.find(s => s.admNo === CURRENT_USER.data.admNo);
+          if (freshSt) CURRENT_USER.data = freshSt;
+          initStudentPortal();
+        } else if (CURRENT_USER.role === "ustad") {
+          const freshUst = STATE.ustads.find(u => u.loginId === CURRENT_USER.data.loginId);
+          if (freshUst) CURRENT_USER.data = freshUst;
+          renderUstadClassData();
+          if (CURRENT_USER.data.role === "Sadr Ustad" || CURRENT_USER.data.loginId === "HAK321") {
+            renderSadrMaster();
+          }
+        }
+      }
     }
   } catch (e) {
     console.log("Sheet load skipped or offline:", e);
+    if (badge) {
+      badge.textContent = "Offline";
+      badge.classList.remove("hidden");
+    }
   }
 }
 
@@ -2589,7 +2631,10 @@ function toggleLanguage() {
 // Initial boot
 applyBranding();
 applyLanguageUI();
-loadFromSheets();
+loadFromSheets(true);
+setInterval(() => {
+  if (CURRENT_USER) loadFromSheets(true);
+}, 30000);
 </script>
 </body>
 </html>
