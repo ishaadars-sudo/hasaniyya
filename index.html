@@ -814,7 +814,7 @@
       <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Name</label><input type="text" id="seName" /></div>
       <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Father</label><input type="text" id="seFather" /></div>
       <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Mobile</label><input type="text" id="seMobile" /></div>
-      <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Family ID</label><input type="text" id="seFamily" /></div>
+      <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Family ID <span class="ml" style="color:var(--text-muted);">(ഒരേ വീട്ടിലെ കുട്ടികൾക്ക് ഒരേ ID • വേറെ ആക്കാൻ പുതിയ ID, ഉദാ: FID-NEW1)</span></label><input type="text" id="seFamily" list="famIdList" /><datalist id="famIdList"></datalist><div id="seFamMembers" class="ml" style="font-size:0.76rem;color:var(--accent-glow);margin-top:4px;"></div></div>
       <div style="margin-bottom:14px;"><label style="font-size:0.8rem;">Class (Transfer to)</label><select id="seStd"></select></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn btn-ghost" onclick="closeModal('studentEditModal')">Cancel</button>
@@ -1067,28 +1067,61 @@ const DEFAULT_ROUTINES = {
 
 const STORAGE_KEY = "HASANIYYA_KURIYEDAM_2026_V2";
 
-function buildInitialStudents() {
-  const phoneMap = {};
-  let famCounter = 1;
-  RAW_STUDENTS.forEach(r => {
-    const mob = r[10];
-    if (mob && mob !== "9999999999") {
-      if (!phoneMap[mob]) phoneMap[mob] = [];
-      phoneMap[mob].push(r[3]);
-    }
-  });
+// ---- FAMILY GROUPS: students who live in the SAME HOME (verified from admission register: father name / house initials) ----
+// Monthly fee = 100 + (children x 100)  ->  1 child 200, 2 children 300, 3 children 400, 4 children 500
+// Anyone not listed here is a single-child family. Edit here (or use "Edit/Transfer" -> Family ID) to correct a family.
+const FAMILY_GROUPS = [
+  [320, 365],        // Saidalavi PK
+  [333, 480],        // Anas K
+  [334, 389, 481],   // Savad K
+  [355, 426, 521],   // Abbas K
+  [366, 370, 470],   // Noushad MV
+  [368, 469, 526],   // Noufal CP
+  [378, 512],        // Irshad Saqafi A
+  [384, 468],        // Muhammed Shafi
+  [386, 498],        // Shamsudheen
+  [387, 527],        // Shakir K
+  [402, 424],        // Aboobakar
+  [423, 489, 504],   // Muhammad Musthafa NP
+  [427, 465, 536],   // Shoukathali K
+  [429, 448],        // Muhammed Ali A
+  [432, 490],        // Muhammed Ramshi T
+  [434, 485],        // Navas E
+  [445, 525],        // Muneer C
+  [451, 505],        // Abdul Jaleel A
+  [453, 529],        // Sadiq MP
+  [474, 524],        // Saidalavi / Saithalavi PK
+  [475, 500],        // Asif P
+  [495, 503],        // Muhammad Shafeeq P
+  [519, 520],        // Zubair TP
+  [531, 532]         // Ramees NV
+];
+const FAMILY_VERSION = "HOME-2026-12";
 
-  const admToFam = {};
-  Object.entries(phoneMap).forEach(([mob, adms]) => {
-    const fid = "FAM-" + String(famCounter++).padStart(2, "0");
-    adms.forEach(a => admToFam[a] = fid);
+function buildFamilyMap() {
+  const map = {};
+  const groupOf = {};
+  FAMILY_GROUPS.forEach(g => g.forEach(a => { groupOf[a] = g; }));
+  const done = new Set();
+  let n = 1;
+  RAW_STUDENTS.slice().sort((a, b) => a[3] - b[3]).forEach(r => {
+    const adm = r[3];
+    if (done.has(adm)) return;
+    const members = groupOf[adm] || [adm];
+    const fid = "FID-" + String(n++).padStart(3, "0");
+    members.forEach(m => { map[m] = fid; done.add(m); });
   });
+  return map;
+}
+
+function buildInitialStudents() {
+  const admToFam = buildFamilyMap();
 
   return RAW_STUDENTS.map(r => ({
     sl: r[0], std: r[1], div: r[2], admNo: r[3], admDate: r[4], regNo: r[5],
     name: r[6], father: r[7], dob: r[8], gender: r[9], mobile: r[10], lm: r[11],
     loginId: "HS" + r[3],
-    familyId: admToFam[r[3]] || ("FAM-S" + r[3]),
+    familyId: admToFam[r[3]] || ("FID-S" + r[3]),
     kusumamMember: false,
     routineScore: 0,
     quizScore: 0,
@@ -1522,6 +1555,43 @@ function seedHistoricalFees() {
     });
   });
   return added > 0;
+}
+
+// One-time migration: re-group families by home, rebuild historical (Apr-Nov) collection records, re-map live payments.
+function migrateFamilies() {
+  if (!Array.isArray(STATE.monthlyFees)) STATE.monthlyFees = [];
+  if (STATE.familyVersion === FAMILY_VERSION) {
+    // housekeeping: drop historical records pointing to a family that no longer exists
+    const ids = new Set(STATE.students.map(s => s.familyId));
+    const before = STATE.monthlyFees.length;
+    STATE.monthlyFees = STATE.monthlyFees.filter(f => String(f.receiptNo || "").indexOf("HIST-") !== 0 || ids.has(f.familyId));
+    return STATE.monthlyFees.length !== before;
+  }
+  const map = buildFamilyMap();
+  STATE.students.forEach(s => {
+    s.familyId = map[Number(s.admNo)] || ("FID-S" + s.admNo);
+    s.updatedAt = Date.now();
+  });
+  STATE.monthlyFees = STATE.monthlyFees.filter(f => String(f.receiptNo || "").indexOf("HIST-") !== 0);
+  STATE.monthlyFees.forEach(f => {
+    const first = Number(String(f.admNos || "").split(",")[0]);
+    const st = STATE.students.find(x => Number(x.admNo) === first);
+    if (st) f.familyId = st.familyId;
+  });
+  seedHistoricalFees();
+  STATE.familyVersion = FAMILY_VERSION;
+  return true;
+}
+
+// After a Family ID change: rebuild Apr-Nov historical records for the new groups and move live payments with the student
+function rebuildFamilyHistory(movedAdm) {
+  STATE.monthlyFees = (STATE.monthlyFees || []).filter(f => String(f.receiptNo || "").indexOf("HIST-") !== 0);
+  STATE.monthlyFees.forEach(f => {
+    const first = Number(String(f.admNos || "").split(",")[0]);
+    const st = STATE.students.find(x => Number(x.admNo) === first);
+    if (st) f.familyId = st.familyId;
+  });
+  seedHistoricalFees();
 }
 
 function getFamilyFeeInfo(student, targetMonth = null) {
@@ -2366,6 +2436,16 @@ function openStudentEdit(admNo) {
   document.getElementById("seFather").value = s.father;
   document.getElementById("seMobile").value = s.mobile;
   document.getElementById("seFamily").value = s.familyId;
+  const fams = {};
+  STATE.students.forEach(x => { (fams[x.familyId] = fams[x.familyId] || []).push(x); });
+  document.getElementById("famIdList").innerHTML = Object.keys(fams).sort().map(f => `<option value="${f}">${fams[f].map(x => x.name).join(", ")}</option>`).join("");
+  const showMembers = () => {
+    const f = document.getElementById("seFamily").value.trim();
+    const others = (fams[f] || []).filter(x => Number(x.admNo) !== Number(s.admNo));
+    document.getElementById("seFamMembers").textContent = others.length ? "ഇതേ ഫാമിലിയിൽ: " + others.map(x => x.name + " (" + x.admNo + ")").join(", ") : "ഈ ID-യിൽ മറ്റാരുമില്ല (single family)";
+  };
+  document.getElementById("seFamily").oninput = showMembers;
+  showMembers();
   document.getElementById("seStd").innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${Number(s.std) === i + 1 ? "selected" : ""}>${stdLabel(i + 1)}</option>`).join("");
   document.getElementById("studentEditModal").classList.add("open");
 }
@@ -2376,8 +2456,10 @@ function saveStudentEdit() {
   s.name = document.getElementById("seName").value.trim().toUpperCase() || s.name;
   s.father = document.getElementById("seFather").value.trim().toUpperCase() || s.father;
   s.mobile = document.getElementById("seMobile").value.trim() || s.mobile;
+  const oldFam = s.familyId;
   s.familyId = document.getElementById("seFamily").value.trim() || s.familyId;
   s.std = Number(document.getElementById("seStd").value);
+  if (s.familyId !== oldFam) rebuildFamilyHistory(s.admNo);
   s.updatedAt = Date.now();
   closeModal("studentEditModal");
   saveState();
@@ -2903,7 +2985,7 @@ async function loadFromSheets(refreshUI = false) {
       keepLocal("quizzes", q => q.id);
       keepLocal("monthlyFees", m => m.receiptNo);
       keepLocal("examFees", e => e.receiptNo);
-      const seeded = seedHistoricalFees();
+      const seeded = migrateFamilies() | seedHistoricalFees();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
       applyBranding();
       if (badge) {
@@ -3037,7 +3119,7 @@ setInterval(() => {
   if (CURRENT_USER && CURRENT_USER.role === 'student' && !UI_DIRTY && !(document.activeElement && document.activeElement.tagName === 'INPUT')) renderStudentRoutine();
 }, 30000);
 // Initial boot
-if (seedHistoricalFees()) localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+{ const _m = migrateFamilies(); const _s = seedHistoricalFees(); if (_m || _s) localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }
 applyBranding();
 applyLanguageUI();
 loadFromSheets(true);
