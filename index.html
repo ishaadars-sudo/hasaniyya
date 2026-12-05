@@ -638,9 +638,9 @@
             </select>
           </div>
         </div>
-        <div class="table-wrap" style="max-height:360px;">
+        <div class="table-wrap" style="max-height:480px;">
           <table>
-            <thead><tr><th>Adm No</th><th>ക്ലാസ്</th><th>പേര്</th><th>രക്ഷിതാവ് & മൊബൈൽ</th><th>Family ID & തുക</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead>
+            <thead><tr><th>Adm No</th><th>ക്ലാസ്</th><th>പേര്</th><th>രക്ഷിതാവ് & മൊബൈൽ</th><th>Family ID & Rate</th><th>Paid Months</th><th>Pending Months</th><th>Total Pending (₹)</th><th>സ്റ്റാറ്റസ്</th><th>ആക്ഷൻ</th></tr></thead>
             <tbody id="sadrFeeTableBody"></tbody>
           </table>
         </div>
@@ -1138,8 +1138,8 @@ if (STATE && Array.isArray(STATE.students)) {
 }
 function localToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 let UI_DIRTY = false;
-document.addEventListener("input", e => { if (e.target.matches && e.target.matches(".mark-inp,.cond-b,.cond-d,.cond-p,.att-sel,.st-routine-count,.st-routine-chk")) UI_DIRTY = true; });
-document.addEventListener("change", e => { if (e.target.matches && e.target.matches(".att-sel,.st-routine-chk")) UI_DIRTY = true; });
+document.addEventListener("input", e => { if (e.target.matches && e.target.matches(".mark-inp,.cond-b,.cond-d,.cond-p,.att-sel,.st-routine-count,.st-routine-chk,#stGpayTxnInput,#stExamTxnInput")) UI_DIRTY = true; });
+document.addEventListener("change", e => { if (e.target.matches && e.target.matches(".att-sel,.st-routine-chk,.st-fee-chk")) UI_DIRTY = true; });
 let CURRENT_USER = null;
 let quizTimerInterval = null;
 
@@ -1445,13 +1445,139 @@ function saveStudentRoutine() {
   alert("ഇന്നത്തെ ഡെയിലി റുട്ടീൻ പോയിന്റുകൾ വിജയകരമായി സേവ് ചെയ്തു!");
 }
 
+// ---------- FEE CYCLE (April 2026 onwards) ----------
+const FEE_START = "2026-04";
+const FEE_HISTORY_END = "2026-11";
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// admNo -> [first unpaid month, last unpaid month] (everything else Apr–Nov 2026 is collected)
+const FEE_UNPAID = {
+  341:["2026-09","2026-11"], 296:["2026-07","2026-11"], 360:["2026-11","2026-11"], 437:["2026-11","2026-11"],
+  344:["2026-11","2026-11"], 368:["2026-09","2026-11"], 535:["2026-11","2026-11"], 394:["2026-09","2026-11"],
+  465:["2026-10","2026-11"], 445:["2026-11","2026-11"], 395:["2026-07","2026-11"], 357:["2026-10","2026-11"],
+  387:["2026-06","2026-11"], 476:["2026-04","2026-11"], 384:["2026-04","2026-11"], 423:["2026-10","2026-11"],
+  510:["2026-04","2026-11"], 428:["2026-09","2026-11"], 498:["2026-04","2026-11"], 443:["2026-09","2026-11"],
+  432:["2026-11","2026-11"], 450:["2026-04","2026-11"], 451:["2026-11","2026-11"], 475:["2026-11","2026-11"],
+  487:["2026-11","2026-11"], 531:["2026-07","2026-11"], 534:["2026-11","2026-11"], 503:["2026-10","2026-11"],
+  522:["2026-05","2026-11"], 523:["2026-11","2026-11"]
+};
+
+function nextYM(ym) {
+  let [y, m] = ym.split("-").map(Number);
+  m++; if (m > 12) { m = 1; y++; }
+  return y + "-" + String(m).padStart(2, "0");
+}
+function monthRange(a, b) {
+  const out = []; let c = a;
+  while (c <= b) { out.push(c); c = nextYM(c); }
+  return out;
+}
+function feeCycleMonths(upto) { return monthRange(FEE_START, upto || localToday().slice(0, 7)); }
+function monthLabel(ym) { const p = String(ym).split("-"); return MONTH_NAMES[Number(p[1]) - 1] + " " + p[0]; }
+function monthsRangeLabel(list) {
+  const arr = Array.from(new Set(list)).sort();
+  if (!arr.length) return "—";
+  const runs = []; let st = arr[0], pv = arr[0];
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] === nextYM(pv)) pv = arr[i];
+    else { runs.push([st, pv]); st = pv = arr[i]; }
+  }
+  runs.push([st, pv]);
+  return runs.map(([a, b]) => {
+    if (a === b) return monthLabel(a);
+    return a.slice(0, 4) === b.slice(0, 4)
+      ? MONTH_NAMES[Number(a.slice(5)) - 1] + "–" + monthLabel(b)
+      : monthLabel(a) + "–" + monthLabel(b);
+  }).join(", ");
+}
+
+// Seeds Apr–Nov 2026 as PAID (except the listed unpaid months). Idempotent; returns true if anything was added.
+function seedHistoricalFees() {
+  if (!Array.isArray(STATE.monthlyFees)) STATE.monthlyFees = [];
+  if (STATE.monthlyFees.some(f => String(f.receiptNo || "").indexOf("HIST-") === 0)) return false;
+  const months = monthRange(FEE_START, FEE_HISTORY_END);
+  const fams = {};
+  STATE.students.forEach(s => { (fams[s.familyId] = fams[s.familyId] || []).push(s); });
+  let added = 0;
+  Object.keys(fams).forEach(fid => {
+    const members = fams[fid];
+    const pend = new Set();
+    members.forEach(m => { const r = FEE_UNPAID[Number(m.admNo)]; if (r) monthRange(r[0], r[1]).forEach(x => pend.add(x)); });
+    const rate = 100 + members.length * 100;
+    months.forEach(mo => {
+      if (pend.has(mo)) return;
+      if (STATE.monthlyFees.some(f => f.familyId === fid && f.month === mo && f.status === "PAID")) return;
+      STATE.monthlyFees.push({
+        receiptNo: "HIST-" + mo + "-" + fid,
+        date: mo + "-01",
+        month: mo,
+        familyId: fid,
+        studentNames: members.map(m => m.name).join(", "),
+        admNos: members.map(m => m.admNo).join(", "),
+        amount: rate,
+        txnId: "HISTORICAL-COLLECTED",
+        status: "PAID",
+        verifiedBy: "Sadr Ustad (Historical Collection)"
+      });
+      added++;
+    });
+  });
+  return added > 0;
+}
+
 function getFamilyFeeInfo(student, targetMonth = null) {
   const siblings = STATE.students.filter(s => s.familyId === student.familyId);
   const count = siblings.length;
-  const amount = 100 + (count * 100);
+  const rate = 100 + (count * 100);
   const currentMonth = targetMonth || localToday().slice(0, 7);
-  const paidRec = STATE.monthlyFees.find(f => f.familyId === student.familyId && f.month === currentMonth && f.status === "PAID");
-  return { siblings, count, amount, currentMonth, paidRec };
+  const recs = STATE.monthlyFees.filter(f => f.familyId === student.familyId && f.status === "PAID");
+  const paidSet = new Set(recs.map(f => f.month));
+  const cycle = feeCycleMonths(currentMonth);
+  const paidMonths = cycle.filter(m => paidSet.has(m));
+  const pendingMonths = cycle.filter(m => !paidSet.has(m));
+  const paidRec = recs.find(f => f.month === currentMonth);
+  return { siblings, count, amount: rate, rate, currentMonth, paidRec, recs, cycle, paidMonths, pendingMonths, pendingTotal: pendingMonths.length * rate };
+}
+
+function allocateReceiptNos(n) {
+  let max = 0;
+  const re = /^REC-\d{4}-(\d+)$/;
+  STATE.monthlyFees.forEach(f => { const m = re.exec(String(f.receiptNo || "")); if (m) max = Math.max(max, Number(m[1])); });
+  const out = [];
+  for (let i = 1; i <= n; i++) out.push("REC-" + STATE.settings.year + "-" + String(max + i).padStart(3, "0"));
+  return out;
+}
+
+// One PAID record per month (Sheets-friendly), grouped by batchId
+function recordFamilyPayment(familyId, months, txnId, verifiedBy) {
+  const sample = STATE.students.find(s => s.familyId === familyId);
+  if (!sample) return [];
+  const fam = getFamilyFeeInfo(sample);
+  const todo = months.filter(m => !fam.recs.some(f => f.month === m));
+  if (!todo.length) return [];
+  const nos = allocateReceiptNos(todo.length);
+  const batchId = "PAY-" + Date.now();
+  const recs = todo.map((m, i) => ({
+    receiptNo: nos[i], batchId, date: localToday(), month: m, familyId,
+    studentNames: fam.siblings.map(s => s.name).join(", "),
+    admNos: fam.siblings.map(s => s.admNo).join(", "),
+    amount: fam.rate, txnId, status: "PAID", verifiedBy
+  }));
+  recs.forEach(r => STATE.monthlyFees.push(r));
+  return recs;
+}
+
+function updateFeeSelection() {
+  const box = document.getElementById("stFeeSelBox");
+  if (!box) return;
+  const rate = Number(box.dataset.rate) || 0;
+  const n = document.querySelectorAll("#stFeeSelBox .st-fee-chk:checked").length;
+  const total = n * rate;
+  document.getElementById("stFeeSelTotal").textContent = `${n} × ₹${rate} = ₹${total}`;
+  const a = document.getElementById("stPayLink");
+  a.href = `upi://pay?pa=${STATE.settings.upiNumber}@okicici&pn=Sadr%20Ustad&am=${total}&cu=INR&tn=MadrasaFee_${box.dataset.family}`;
+  a.textContent = `💳 Pay ₹${total} via Google Pay / UPI (${STATE.settings.upiNumber})`;
+  a.style.opacity = n ? "1" : "0.5";
+  a.style.pointerEvents = n ? "auto" : "none";
 }
 
 function renderStudentFees() {
@@ -1459,35 +1585,58 @@ function renderStudentFees() {
   const fam = getFamilyFeeInfo(st);
   const hdrStatus = document.getElementById("stFeeHeaderStatus");
 
-  if (fam.paidRec) {
-    hdrStatus.innerHTML = `<span class="badge badge-paid">PAID</span>`;
+  if (!fam.pendingMonths.length) {
+    hdrStatus.innerHTML = `<span class="badge badge-paid">ALL PAID</span>`;
   } else {
-    hdrStatus.innerHTML = `<span class="badge badge-pending">PENDING (₹${fam.amount})</span>`;
+    hdrStatus.innerHTML = `<span class="badge badge-pending">PENDING ₹${fam.pendingTotal}</span>
+      <div style="font-size:0.72rem; color:#fb7185; margin-top:4px; line-height:1.4;">${fam.pendingMonths.map(monthLabel).join(", ")}</div>
+      <div style="font-size:0.72rem; color:var(--text-muted);">${fam.pendingMonths.length} × ₹${fam.rate}</div>`;
   }
 
   const sibNames = fam.siblings.map(s => `${s.name} (${stdLabel(s.std)})`).join(", ");
+  const paidLabel = fam.paidMonths.length ? monthsRangeLabel(fam.paidMonths) : "—";
+  let payHtml;
+  if (!fam.pendingMonths.length) {
+    payHtml = `<div style="background:rgba(16,185,129,0.14); border:1px solid var(--emerald); padding:12px; border-radius:12px;">
+      <strong class="ml" style="color:#34d399;">✔ ${monthLabel(fam.currentMonth)} വരെയുള്ള എല്ലാ ഫീസും അടച്ചിട്ടുണ്ട് (ALL PAID)</strong></div>`;
+  } else {
+    const badges = fam.pendingMonths.map(m => `<span class="badge badge-pending" style="margin:2px;">${monthLabel(m)}</span>`).join(" ");
+    const checks = fam.pendingMonths.map(m => `
+      <label style="display:inline-flex; align-items:center; gap:6px; background:var(--bg-card-2); border:1px solid var(--border-soft); padding:6px 10px; border-radius:10px; margin:3px; cursor:pointer; font-size:0.84rem;">
+        <input type="checkbox" class="st-fee-chk" value="${m}" checked style="width:16px; height:16px;" onchange="updateFeeSelection()" />
+        <span>${monthLabel(m)}</span>
+      </label>`).join("");
+    payHtml = `
+      <div style="background:rgba(244,63,94,0.10); border:1px solid rgba(244,63,94,0.4); padding:12px; border-radius:12px; margin-bottom:10px;">
+        <div class="ml" style="font-weight:700; color:#fb7185; margin-bottom:6px;">ബാക്കിയുള്ള മാസങ്ങൾ (Pending Months): ${fam.pendingMonths.length}</div>
+        <div>${badges}</div>
+        <div style="margin-top:8px; font-size:0.9rem;">
+          Monthly Family Rate: <b style="color:#fbbf24;">₹${fam.rate}</b><br/>
+          Total Pending Amount: <b style="color:#fbbf24; font-size:1.15rem;">${fam.pendingMonths.length} × ₹${fam.rate} = ₹${fam.pendingTotal}</b>
+        </div>
+      </div>
+      <div id="stFeeSelBox" data-rate="${fam.rate}" data-family="${st.familyId}">
+        <div class="ml" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:4px;">അടയ്ക്കേണ്ട മാസങ്ങൾ തിരഞ്ഞെടുക്കുക (Select months to pay):</div>
+        <div>${checks}</div>
+        <div style="margin:8px 0;">Selected: <b id="stFeeSelTotal" style="color:#fbbf24;"></b></div>
+        <a id="stPayLink" href="#" class="btn btn-primary" style="text-decoration:none; margin-bottom:10px;"></a>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" id="stGpayTxnInput" placeholder="GPay Transaction / UTR ID നൽകുക" />
+          <button class="btn btn-emerald" onclick="submitStudentFeePayment()">Submit</button>
+        </div>
+      </div>`;
+  }
+
   document.getElementById("stMonthlyFeeBox").innerHTML = `
-    <p class="ml" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+    <p class="ml" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px; line-height:1.7;">
       <b>Family ID:</b> ${st.familyId} (${fam.count} വിദ്യാർത്ഥികൾ)<br/>
       <b>ഉൾപ്പെടുന്നവർ:</b> ${sibNames}<br/>
-      <b>ഈ മാസത്തെ ആകെ ഫീസ്:</b> <span style="color:#fbbf24; font-size:1.15rem; font-weight:800;">₹${fam.amount}</span>
+      <b>പ്രതിമാസ ഫാമിലി നിരക്ക്:</b> <span style="color:#fbbf24; font-weight:800;">₹${fam.rate}</span><br/>
+      <b>അടച്ച മാസങ്ങൾ (Paid):</b> <span style="color:#34d399;">${paidLabel}</span>
     </p>
-    ${fam.paidRec ? `
-      <div style="background:rgba(16,185,129,0.14); border:1px solid var(--emerald); padding:12px; border-radius:12px;">
-        <strong style="color:#34d399;">✔ ഈ മാസത്തെ ഫീസ് അടച്ചിട്ടുണ്ട് (PAID)</strong><br/>
-        <span style="font-size:0.8rem;">Receipt: ${fam.paidRec.receiptNo} | Txn: ${fam.paidRec.txnId}</span><br/>
-        <button class="btn btn-emerald btn-sm" style="margin-top:8px;" onclick="openReceipt('${fam.paidRec.receiptNo}')">📄 റെസിപ്റ്റ് കാണുക / ഡൗൺലോഡ്</button>
-      </div>
-    ` : `
-      <a href="upi://pay?pa=${STATE.settings.upiNumber}@okicici&pn=Sadr%20Ustad&am=${fam.amount}&cu=INR&tn=MadrasaFee_${st.familyId}" class="btn btn-primary" style="text-decoration:none; margin-bottom:10px;">
-        💳 Pay ₹${fam.amount} via Google Pay / UPI (${STATE.settings.upiNumber})
-      </a>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <input type="text" id="stGpayTxnInput" placeholder="GPay Transaction / UTR ID നൽകുക" />
-        <button class="btn btn-emerald" onclick="submitStudentFeePayment()">Submit</button>
-      </div>
-    `}
+    ${payHtml}
   `;
+  updateFeeSelection();
 
   const examFeeAmt = Number(STATE.classExamFees[st.std] ?? 50);
   const examPaid = STATE.examFees.find(e => e.admNo === st.admNo && e.status === "PAID");
@@ -1525,13 +1674,23 @@ function renderStudentFees() {
 
   document.getElementById("stExtraFeesBox").innerHTML = extraHtml;
 
-  const myRecs = STATE.monthlyFees.filter(f => f.familyId === st.familyId);
+  // Receipts: grouped by payment batch; historical (pre-portal) collection shown as one summary line
+  const famRecs = STATE.monthlyFees.filter(f => f.familyId === st.familyId);
+  const histRecs = famRecs.filter(f => String(f.receiptNo || "").indexOf("HIST-") === 0 && f.status === "PAID");
+  const liveRecs = famRecs.filter(f => String(f.receiptNo || "").indexOf("HIST-") !== 0);
+  const groups = {};
+  liveRecs.forEach(r => { const k = r.batchId || r.receiptNo; (groups[k] = groups[k] || []).push(r); });
   const myExamRecs = STATE.examFees.filter(e => e.admNo === st.admNo);
   let recHtml = "";
-  myRecs.forEach(r => {
-    recHtml += `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-      <span><b>${r.receiptNo}</b> • മാസഫീസ് (${r.month}) • ₹${r.amount}</span>
-      <button class="btn btn-primary btn-sm" onclick="openReceipt('${r.receiptNo}')">View Receipt</button>
+  if (histRecs.length) {
+    recHtml += `<div class="ml" style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.85rem; color:var(--text-muted);">
+      ✔ മുൻപ് അടച്ച മാസങ്ങൾ (Collected earlier): <b style="color:#34d399;">${monthsRangeLabel(histRecs.map(r => r.month))}</b></div>`;
+  }
+  Object.values(groups).forEach(g => {
+    const total = g.reduce((a, r) => a + Number(r.amount || 0), 0);
+    recHtml += `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+      <span><b>${g[0].receiptNo}</b> • മാസഫീസ് (${monthsRangeLabel(g.map(r => r.month))}) • ₹${total}</span>
+      <button class="btn btn-primary btn-sm" onclick="openReceipt('${g[0].receiptNo}')">View Receipt</button>
     </div>`;
   });
   myExamRecs.forEach(r => {
@@ -1544,27 +1703,17 @@ function renderStudentFees() {
 }
 
 function submitStudentFeePayment() {
+  const st = CURRENT_USER.data;
+  const months = Array.from(document.querySelectorAll("#stFeeSelBox .st-fee-chk:checked")).map(c => c.value);
+  if (!months.length) return alert("അടയ്ക്കേണ്ട മാസങ്ങൾ തിരഞ്ഞെടുക്കുക.");
   const txn = document.getElementById("stGpayTxnInput").value.trim();
   if (!txn) return alert("ദയവായി Google Pay Transaction ID നൽകുക.");
-  const st = CURRENT_USER.data;
-  const fam = getFamilyFeeInfo(st);
-  const recNo = "REC-" + STATE.settings.year + "-" + String(STATE.monthlyFees.length + 1).padStart(3, "0");
-
-  STATE.monthlyFees.push({
-    receiptNo: recNo,
-    date: localToday(),
-    month: fam.currentMonth,
-    familyId: st.familyId,
-    studentNames: fam.siblings.map(s => s.name).join(", "),
-    admNos: fam.siblings.map(s => s.admNo).join(", "),
-    amount: fam.amount,
-    txnId: txn,
-    status: "PAID",
-    verifiedBy: "Sadr Ustad (Auto-UPI)"
-  });
+  const recs = recordFamilyPayment(st.familyId, months, txn, "Sadr Ustad (Auto-UPI)");
+  if (!recs.length) return alert("തിരഞ്ഞെടുത്ത മാസങ്ങൾ ഇതിനകം അടച്ചിട്ടുണ്ട്.");
+  UI_DIRTY = false;
   saveState();
   renderStudentFees();
-  openReceipt(recNo);
+  openReceipt(recs[0].receiptNo);
 }
 
 function submitExamFeePayment() {
@@ -1593,11 +1742,15 @@ function submitExamFeePayment() {
 function openReceipt(recNo) {
   const r = STATE.monthlyFees.find(f => f.receiptNo === recNo);
   if (!r) return;
+  const batch = r.batchId ? STATE.monthlyFees.filter(f => f.batchId === r.batchId) : [r];
+  const months = batch.map(f => f.month);
+  const total = batch.reduce((a, f) => a + Number(f.amount || 0), 0);
+  const nos = batch.map(f => f.receiptNo).join(", ");
   document.getElementById("recDetailsBody").innerHTML = `
-    <div><b>Receipt No:</b> ${r.receiptNo} &nbsp;|&nbsp; <b>Date:</b> ${r.date}</div>
-    <div><b>Month:</b> ${r.month} &nbsp;|&nbsp; <b>Family ID:</b> ${r.familyId}</div>
+    <div><b>Receipt No:</b> ${nos} &nbsp;|&nbsp; <b>Date:</b> ${r.date}</div>
+    <div><b>Months:</b> ${monthsRangeLabel(months)} (${months.length} × ₹${r.amount}) &nbsp;|&nbsp; <b>Family ID:</b> ${r.familyId}</div>
     <div><b>Students:</b> ${r.studentNames} (Adm: ${r.admNos})</div>
-    <div><b>Amount Paid:</b> ₹${r.amount}/- &nbsp;|&nbsp; <b>UPI Txn ID:</b> ${r.txnId}</div>
+    <div><b>Amount Paid:</b> ₹${total}/- &nbsp;|&nbsp; <b>UPI Txn ID:</b> ${r.txnId}</div>
   `;
   document.getElementById("receiptModal").classList.add("open");
 }
@@ -2365,28 +2518,22 @@ function renderSadrMaster() {
     monthInp.value = localToday().slice(0, 7);
   }
   const selectedMonth = (monthInp && monthInp.value) ? monthInp.value : localToday().slice(0, 7);
+  const famCache = {};
+  const famInfo = st => famCache[st.familyId] || (famCache[st.familyId] = getFamilyFeeInfo(st, selectedMonth));
   let paidCount = 0;
-  let totalMonthlyCollected = 0;
-  const countedFamilies = new Set();
-
-  STATE.students.forEach(s => {
-    const rec = STATE.monthlyFees.find(f => f.familyId === s.familyId && f.month === selectedMonth && f.status === "PAID");
-    if (rec) {
-      paidCount++;
-      if (!countedFamilies.has(s.familyId)) {
-        countedFamilies.add(s.familyId);
-        totalMonthlyCollected += Number(rec.amount || 0);
-      }
-    }
-  });
+  STATE.students.forEach(s => { if (famInfo(s).recs.some(f => f.month === selectedMonth)) paidCount++; });
   const pendingCount = STATE.students.length - paidCount;
+  let totalPendingAmt = 0;
+  Object.keys(famCache).forEach(k => { totalPendingAmt += famCache[k].pendingTotal; });
+  const feeCollected = STATE.monthlyFees.filter(f => f.status === "PAID" && f.month <= selectedMonth).reduce((a, f) => a + Number(f.amount || 0), 0);
   const customFundTotal = STATE.fundEntries.reduce((sum, e) => sum + Number(e.amount || 0), 0);
 
   document.getElementById("sadrSummaryStats").innerHTML = `
     <div class="stat-box"><div class="stat-label ml">ആകെ വിദ്യാർത്ഥികൾ</div><div class="stat-val">${STATE.students.length}</div></div>
-    <div class="stat-box"><div class="stat-label ml">മാസഫീസ് അടച്ചവർ (Paid)</div><div class="stat-val" style="color:#34d399;">${paidCount}</div></div>
-    <div class="stat-box"><div class="stat-label ml">മാസഫീസ് ബാക്കിയുള്ളവർ</div><div class="stat-val" style="color:#fb7185;">${pendingCount}</div></div>
-    <div class="stat-box"><div class="stat-label ml">ആകെ കളക്ഷൻ (Fee + Funds)</div><div class="stat-val" style="color:#fbbf24;">₹${totalMonthlyCollected + customFundTotal}</div></div>
+    <div class="stat-box"><div class="stat-label ml">${monthLabel(selectedMonth)} ഫീസ് അടച്ചവർ</div><div class="stat-val" style="color:#34d399;">${paidCount}</div></div>
+    <div class="stat-box"><div class="stat-label ml">${monthLabel(selectedMonth)} ബാക്കിയുള്ളവർ</div><div class="stat-val" style="color:#fb7185;">${pendingCount}</div></div>
+    <div class="stat-box"><div class="stat-label ml">ആകെ കളക്ഷൻ (Fee + Funds)</div><div class="stat-val" style="color:#fbbf24;">₹${feeCollected + customFundTotal}</div></div>
+    <div class="stat-box"><div class="stat-label ml">ആകെ ബാക്കി തുക (Total Pending)</div><div class="stat-val" style="color:#fb7185;">₹${totalPendingAmt}</div></div>
   `;
 
   let efHtml = "";
@@ -2417,22 +2564,26 @@ function renderSadrMaster() {
 
   const filter = document.getElementById("sadrFeeFilter").value;
   const rows = STATE.students.map(s => {
-    const fam = getFamilyFeeInfo(s, selectedMonth);
-    const isPaid = Boolean(fam.paidRec);
+    const fam = famInfo(s);
+    const isPaid = fam.pendingMonths.length === 0;
     if (filter === "PAID" && !isPaid) return "";
     if (filter === "PENDING" && isPaid) return "";
+    const lastRec = fam.recs.filter(f => String(f.receiptNo || "").indexOf("HIST-") !== 0).slice(-1)[0];
     return `
       <tr>
         <td>${s.admNo}</td>
         <td>${stdLabel(s.std)}</td>
         <td><b>${s.name}</b></td>
         <td>${s.father} (${s.mobile})</td>
-        <td>${s.familyId} • <b>₹${fam.amount}</b> <span style="font-size:0.75rem; color:var(--text-muted);">(${selectedMonth})</span></td>
+        <td>${s.familyId} • <b>₹${fam.rate}</b>/month <span style="font-size:0.75rem; color:var(--text-muted);">(${fam.count} child${fam.count > 1 ? "ren" : ""})</span></td>
+        <td>${fam.paidMonths.length ? `<span class="badge badge-paid" style="white-space:normal;">${monthsRangeLabel(fam.paidMonths)}</span>` : "—"}</td>
+        <td>${fam.pendingMonths.length ? `<span class="badge badge-pending" style="white-space:normal;" title="${fam.pendingMonths.map(monthLabel).join(', ')}">${monthsRangeLabel(fam.pendingMonths)}</span><div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${fam.pendingMonths.length} month(s)</div>` : "—"}</td>
+        <td><b style="color:${isPaid ? '#34d399' : '#fb7185'};">₹${fam.pendingTotal}</b></td>
         <td><span class="badge ${isPaid ? 'badge-paid' : 'badge-pending'}">${isPaid ? 'PAID' : 'PENDING'}</span></td>
         <td>
           ${isPaid
-            ? `<button class="btn btn-ghost btn-sm" onclick="openReceipt('${fam.paidRec.receiptNo}')">Receipt</button>`
-            : `<button class="btn btn-emerald btn-sm" onclick="sadrMarkFamilyPaid('${s.familyId}', '${selectedMonth}')">Approve Paid</button>`
+            ? (lastRec ? `<button class="btn btn-ghost btn-sm" onclick="openReceipt('${lastRec.receiptNo}')">Receipt</button>` : `<span style="font-size:0.78rem; color:var(--text-muted);">✔ Cleared</span>`)
+            : `<button class="btn btn-emerald btn-sm" onclick="sadrMarkFamilyPaid('${s.familyId}', '${selectedMonth}')">Approve Paid (₹${fam.pendingTotal})</button>`
           }
         </td>
       </tr>
@@ -2508,24 +2659,13 @@ function addNewCustomFund() {
   alert(`"${title}" (₹${amount}) എല്ലാ ക്ലാസുകളിലേക്കും ചേർത്തു!`);
 }
 
-function sadrMarkFamilyPaid(familyId, targetMonth = null) {
+function sadrMarkFamilyPaid(familyId, uptoMonth = null) {
   const sampleSt = STATE.students.find(s => s.familyId === familyId);
   if (!sampleSt) return;
-  const fam = getFamilyFeeInfo(sampleSt, targetMonth);
-  const recNo = "REC-" + STATE.settings.year + "-" + String(STATE.monthlyFees.length + 1).padStart(3, "0");
-
-  STATE.monthlyFees.push({
-    receiptNo: recNo,
-    date: localToday(),
-    month: fam.currentMonth,
-    familyId,
-    studentNames: fam.siblings.map(s => s.name).join(", "),
-    admNos: fam.siblings.map(s => s.admNo).join(", "),
-    amount: fam.amount,
-    txnId: "CASH/SADR-VERIFIED",
-    status: "PAID",
-    verifiedBy: "Sadr Ustad Abdul Hakeem Ahsani"
-  });
+  const fam = getFamilyFeeInfo(sampleSt, uptoMonth);
+  if (!fam.pendingMonths.length) return alert("ഈ ഫാമിലിക്ക് പെൻഡിംഗ് മാസങ്ങളില്ല.");
+  if (!confirm(`${familyId}\nPending: ${monthsRangeLabel(fam.pendingMonths)} (${fam.pendingMonths.length} × ₹${fam.rate} = ₹${fam.pendingTotal})\n\nഎല്ലാ മാസങ്ങളും PAID ആയി അംഗീകരിക്കണോ?`)) return;
+  recordFamilyPayment(familyId, fam.pendingMonths, "CASH/SADR-VERIFIED", "Sadr Ustad Abdul Hakeem Ahsani");
   saveState();
   renderSadrMaster();
 }
@@ -2732,6 +2872,7 @@ async function loadFromSheets(refreshUI = false) {
       if (remote.classExamFees && typeof remote.classExamFees === "object") {
         STATE.classExamFees = remote.classExamFees;
       }
+      const seeded = seedHistoricalFees();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
       applyBranding();
       if (badge) {
@@ -2752,6 +2893,7 @@ async function loadFromSheets(refreshUI = false) {
           }
         }
       }
+      if (seeded) saveState();
     }
   } catch (e) {
     console.log("Sheet load skipped or offline:", e);
@@ -2864,6 +3006,7 @@ setInterval(() => {
   if (CURRENT_USER && CURRENT_USER.role === 'student' && !UI_DIRTY && !(document.activeElement && document.activeElement.tagName === 'INPUT')) renderStudentRoutine();
 }, 30000);
 // Initial boot
+if (seedHistoricalFees()) localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
 applyBranding();
 applyLanguageUI();
 loadFromSheets(true);
