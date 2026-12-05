@@ -379,7 +379,7 @@
       <div class="card">
         <div class="card-title">
           <span class="ml">ഇന്നത്തെ ഡിജിറ്റൽ ഹാജർ & സുന്നത്ത് കുസുമം മെമ്പർഷിപ്പ്</span>
-          <input type="date" id="ustAttDate" style="width:auto;" />
+          <input type="date" id="ustAttDate" style="width:auto;" onchange="applySavedAttendance()" />
         </div>
         <div class="table-wrap">
           <table>
@@ -388,6 +388,10 @@
           </table>
         </div>
         <button class="btn btn-emerald" style="margin-top:12px;" onclick="saveAttendance()">ഹാജർ സേവ് ചെയ്യുക</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ml">📊 ക്ലാസ് ഹാജർ സമ്മറി (Class Attendance Summary)</span></div>
+        <div id="ustAttSummary"></div>
       </div>
     </div>
 
@@ -424,14 +428,22 @@
         <p class="ml" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
           ഈ ക്ലാസിലെ വിദ്യാർത്ഥികൾക്കുള്ള ഡെയിലി റുട്ടീനുകൾ ഇവിടെ ചേർക്കുകയോ ഒഴിവാക്കുകയോ ചെയ്യാം. സ്വലാത്ത്, ദിക്ർ പോലുള്ള എണ്ണം രേഖപ്പെടുത്തേണ്ട കാര്യങ്ങൾക്ക് <b>"എണ്ണം നൽകുന്നത് (Number / Count)"</b> തിരഞ്ഞെടുക്കുക.
         </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--bg-card-2);padding:10px 12px;border-radius:12px;margin-bottom:12px;">
+          <label class="ml" style="font-size:0.82rem;">⏰ കട്ട്ഓഫ് സമയം (Cutoff Time)</label>
+          <input type="time" id="ustRoutineCutoff" style="width:auto;" />
+          <button class="btn btn-gold btn-sm" onclick="saveRoutineCutoff()">Save Cutoff</button>
+          <button id="ustRoutineBlockBtn" class="btn btn-rose btn-sm" onclick="toggleRoutineBlock()">🔒 Block</button>
+          <span id="ustRoutineLockInfo" class="badge badge-gold"></span>
+        </div>
         <div id="ustRoutineItemsList"></div>
-        <div style="display:grid; grid-template-columns: 2fr 1.2fr 0.8fr auto; gap:8px; margin-top:14px; align-items:center;">
+        <div style="display:grid; grid-template-columns: 2fr 1.2fr 0.8fr 1fr auto; gap:8px; margin-top:14px; align-items:center;">
           <input type="text" id="ustNewRoutineText" placeholder="പുതിയ റുട്ടീൻ ഇനം (ഉദാ: സ്വലാത്ത് ചൊല്ലി)" />
           <select id="ustNewRoutineType">
             <option value="check">ചെക്ക്‌ബോക്സ് (Tick ✓)</option>
             <option value="count">എണ്ണം നൽകുന്നത് (Number / Count)</option>
           </select>
           <input type="number" id="ustNewRoutinePts" placeholder="പോയിന്റ്" min="1" max="100" />
+          <input type="date" id="ustNewRoutineDate" title="ഒഴിവാക്കിയാൽ എല്ലാ ദിവസവും (blank = every day)" />
           <button class="btn btn-primary" onclick="addUstadRoutineItem()">➕ ചേർക്കുക</button>
         </div>
       </div>
@@ -458,6 +470,11 @@
         <div style="margin-top:10px;">
           <label class="ml" style="font-size:0.82rem;">ഹോംവർക്ക് / നിർദ്ദേശങ്ങൾ</label>
           <input type="text" id="ustLessonHw" placeholder="ഉദാ: ചോദ്യോത്തരങ്ങൾ നോട്ടുബുക്കിൽ എഴുതി വരുക" />
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div><label class="ml" style="font-size:0.82rem;">തരം (Type)</label>
+            <select id="ustLessonKind"><option value="Homework">Homework</option><option value="Class Work">Class Work</option><option value="Project">Project</option></select></div>
+          <div><label class="ml" style="font-size:0.82rem;">അവസാന തീയതി (Deadline)</label><input type="date" id="ustLessonDeadline" /></div>
         </div>
         <button class="btn btn-primary" style="margin-top:12px;" onclick="postLessonUpdate()">പാഠഭാഗം പോസ്റ്റ് ചെയ്യുക</button>
       </div>
@@ -493,7 +510,7 @@
             <tbody id="ustMarksBody"></tbody>
           </table>
         </div>
-        <button class="btn btn-emerald" style="margin-top:12px;" onclick="saveClassMarks()">മാർക്കുകൾ സേവ് ചെയ്യുക</button>
+        <button class="btn btn-emerald" style="margin-top:12px;" onclick="saveClassMarks()">💾 Save &amp; Sync Marks (മാർക്കുകൾ സേവ് ചെയ്യുക)</button>
       </div>
     </div>
 
@@ -629,6 +646,12 @@
         </div>
       </div>
 
+      <div class="card">
+        <div class="card-title"><span class="ml">ക്ലാസ് & വിദ്യാർത്ഥി മാനേജർ (Class-wise Student Manager / Transfer)</span>
+          <select id="sadrSmFilter" style="width:auto;" onchange="renderStudentManager('sadrSm')"></select></div>
+        <div id="sadrSmBox"></div>
+      </div>
+
       <!-- Sadr Control 4: All Class Toppers (Std 1 to +2) -->
       <div class="card">
         <div class="card-title"><span class="ml">എല്ലാ ക്ലാസുകളിലെയും ടോപ്പേഴ്‌സ് (Std 1 to +2 Toppers)</span></div>
@@ -654,6 +677,7 @@
       <button class="tab-btn active" onclick="switchAdminTab('admTabGeneral', this)">സ്ഥാപനം & ലോഗോ</button>
       <button class="tab-btn" onclick="switchAdminTab('admTabUstads', this)">ഉസ്താദുമാർ</button>
       <button class="tab-btn" onclick="switchAdminTab('admTabStudents', this)">വിദ്യാർത്ഥികൾ (105) & പ്രൊമോഷൻ</button>
+      <button class="tab-btn" onclick="switchAdminTab('admTabClassMgr', this)">Class Manager</button>
       <button class="tab-btn" onclick="switchAdminTab('admTabSheets', this)">Google Sheets Sync</button>
     </div>
 
@@ -718,6 +742,12 @@
       </div>
     </div>
 
+    <div id="admTabClassMgr" class="adm-tab hidden"><div class="card">
+        <div class="card-title"><span class="ml">ക്ലാസ് & വിദ്യാർത്ഥി മാനേജർ (Class-wise Student Manager / Transfer)</span>
+          <select id="admSmFilter" style="width:auto;" onchange="renderStudentManager('admSm')"></select></div>
+        <div id="admSmBox"></div>
+      </div></div>
+
     <!-- Admin Tab 5: Google Sheets Sync -->
     <div id="admTabSheets" class="adm-tab hidden">
       <div class="card">
@@ -774,6 +804,30 @@
         <button class="btn btn-ghost" onclick="closeModal('receiptModal')">Close</button>
         <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
       </div>
+    </div>
+  </div>
+
+  <div id="studentEditModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 class="ml" style="margin-bottom:12px;">✏️ വിദ്യാർത്ഥി എഡിറ്റ് / ക്ലാസ് മാറ്റം</h3>
+      <input type="hidden" id="seAdm" />
+      <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Name</label><input type="text" id="seName" /></div>
+      <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Father</label><input type="text" id="seFather" /></div>
+      <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Mobile</label><input type="text" id="seMobile" /></div>
+      <div style="margin-bottom:8px;"><label style="font-size:0.8rem;">Family ID</label><input type="text" id="seFamily" /></div>
+      <div style="margin-bottom:14px;"><label style="font-size:0.8rem;">Class (Transfer to)</label><select id="seStd"></select></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('studentEditModal')">Cancel</button>
+        <button class="btn btn-emerald" onclick="saveStudentEdit()">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="waModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:560px;">
+      <h3 class="ml" style="margin-bottom:10px;color:#34d399;">📲 WhatsApp Notification Center</h3>
+      <div id="waBody"></div>
+      <div style="text-align:right;margin-top:12px;"><button class="btn btn-ghost" onclick="closeModal('waModal')">Close</button></div>
     </div>
   </div>
 
@@ -1082,6 +1136,10 @@ if (STATE && Array.isArray(STATE.students)) {
   if (st504 && st504.std === 1) st504.std = 2;
   STATE.students.forEach(s => { if (typeof s.kusumamMember === "undefined") s.kusumamMember = false; });
 }
+function localToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+let UI_DIRTY = false;
+document.addEventListener("input", e => { if (e.target.matches && e.target.matches(".mark-inp,.cond-b,.cond-d,.cond-p,.att-sel,.st-routine-count,.st-routine-chk")) UI_DIRTY = true; });
+document.addEventListener("change", e => { if (e.target.matches && e.target.matches(".att-sel,.st-routine-chk")) UI_DIRTY = true; });
 let CURRENT_USER = null;
 let quizTimerInterval = null;
 
@@ -1189,6 +1247,7 @@ function showPortal(viewId) {
 }
 
 function logout() {
+  UI_DIRTY = false;
   if (quizTimerInterval) clearInterval(quizTimerInterval);
   CURRENT_USER = null;
   document.getElementById("loginIdInput").value = "";
@@ -1220,6 +1279,24 @@ function getClassRoutines(std) {
   return STATE.classRoutines[std];
 }
 
+function routineMeta(std) {
+  if (!STATE.routineMeta) STATE.routineMeta = {};
+  if (!STATE.routineMeta[std]) STATE.routineMeta[std] = { cutoff: "", blocked: false, updatedAt: 0 };
+  return STATE.routineMeta[std];
+}
+function touchRoutine(std) { routineMeta(std).updatedAt = Date.now(); }
+function routinesForDate(std, date) { return getClassRoutines(std).filter(it => !it.date || it.date === date); }
+function routineLockState(std) {
+  const m = routineMeta(std);
+  if (m.blocked) return "BLOCKED";
+  if (m.cutoff) {
+    const n = new Date();
+    const cur = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+    if (cur > m.cutoff) return "TIME_OVER";
+  }
+  return "";
+}
+
 function parseRoutineEntry(entry) {
   if (Array.isArray(entry)) {
     const map = {};
@@ -1231,7 +1308,7 @@ function parseRoutineEntry(entry) {
 }
 
 function computeStudentTotals(admNo) {
-  const st = STATE.students.find(s => s.admNo === admNo);
+  const st = STATE.students.find(s => String(s.admNo).trim() === String(admNo).trim());
   if (!st) return { routine: 0, monthly: 0 };
 
   let routineTotal = 0;
@@ -1239,7 +1316,7 @@ function computeStudentTotals(admNo) {
   Object.entries(STATE.routineLogs).forEach(([key, rawEntry]) => {
     if (key.endsWith("_" + admNo)) {
       const entryMap = parseRoutineEntry(rawEntry);
-      items.forEach(it => {
+      items.filter(it => !it.date || it.date === key.split("_")[0]).forEach(it => {
         const val = entryMap[it.id];
         if (it.type === "count") {
           if (Number(val || 0) > 0) routineTotal += Number(it.pts || 0);
@@ -1251,10 +1328,10 @@ function computeStudentTotals(admNo) {
   });
 
   let marksTotal = 0;
-  STATE.marks.filter(m => m.admNo === admNo).forEach(m => marksTotal += Number(m.scoredMarks || 0));
+  STATE.marks.filter(m => String(m.admNo).trim() === String(admNo).trim()).forEach(m => marksTotal += Number(m.scoredMarks || 0));
 
   let conductTotal = 0;
-  STATE.conduct.filter(c => c.admNo === admNo).forEach(c => conductTotal += Number(c.total || 0));
+  STATE.conduct.filter(c => String(c.admNo).trim() === String(admNo).trim()).forEach(c => conductTotal += Number(c.total || 0));
 
   let quizTotal = 0;
   Object.entries(STATE.quizSubmissions).forEach(([k, sub]) => {
@@ -1286,6 +1363,8 @@ function initStudentPortal() {
   document.getElementById("stName").textContent = st.name;
   document.getElementById("stMeta").textContent = `ID: ${st.loginId} | Adm No: ${st.admNo} | Reg No: ${st.regNo} | Father: ${st.father}`;
   document.getElementById("stRoutinePts").textContent = totals.routine;
+  const att = attStatsFor(st);
+  document.getElementById("stMeta").textContent += ` | Attendance: ${att.pct}% (${att.p}/${att.tot} days)`;
   document.getElementById("stMonthlyPts").textContent = totals.monthly;
 
   renderStudentRoutine();
@@ -1305,45 +1384,37 @@ function switchStudentTab(tabId, btn) {
 
 function renderStudentRoutine() {
   const st = CURRENT_USER.data;
-  const items = getClassRoutines(st.std);
-  const today = new Date().toISOString().slice(0, 10);
-  const logKey = `${today}_${st.admNo}`;
-  const entryMap = parseRoutineEntry(STATE.routineLogs[logKey]);
+  const today = localToday();
+  const items = routinesForDate(st.std, today);
+  const entryMap = parseRoutineEntry(STATE.routineLogs[`${today}_${st.admNo}`]);
   const maxPts = items.reduce((s, it) => s + Number(it.pts || 0), 0);
-
+  const lock = routineLockState(st.std);
+  const dis = lock ? "disabled" : "";
+  const meta = routineMeta(st.std);
   document.getElementById("stRoutineCatTitle").textContent = `${stdLabel(st.std)} — ഇന്നത്തെ ഡെയിലി റുട്ടീൻ`;
-  const listEl = document.getElementById("stRoutineList");
   let todayPts = 0;
-
-  listEl.innerHTML = items.map(item => {
+  const banner = lock
+    ? `<div class="badge badge-pending ml" style="display:block;padding:10px;margin-bottom:10px;">🔒 ${lock === "BLOCKED" ? "ഉസ്താദ് റുട്ടീൻ ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു (Blocked)" : "സമയം കഴിഞ്ഞു (Time Over / Locked)"}</div>`
+    : (meta.cutoff ? `<div class="badge badge-gold" style="display:block;padding:8px;margin-bottom:10px;">⏰ Cutoff: ${meta.cutoff}</div>` : "");
+  const body = items.map(item => {
     if (item.type === "count") {
       const cnt = Number(entryMap[item.id] || 0);
-      const isDone = cnt > 0;
-      if (isDone) todayPts += Number(item.pts || 0);
-      return `
-        <div class="routine-item ${isDone ? 'checked' : ''}" style="cursor:default; gap:10px; flex-wrap:wrap;">
-          <span class="ml" style="flex:1; min-width:180px;">🔢 ${item.text}</span>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="number" min="0" class="st-routine-count" data-id="${item.id}" value="${cnt > 0 ? cnt : ''}" placeholder="എണ്ണം" style="width:92px; padding:6px 10px; text-align:center;" oninput="updateRoutineCountHighlight(this)" />
-            <span class="badge badge-gold">+${item.pts} pts</span>
-          </div>
-        </div>
-      `;
-    } else {
-      const isChecked = Boolean(entryMap[item.id]);
-      if (isChecked) todayPts += Number(item.pts || 0);
-      return `
-        <label class="routine-item ${isChecked ? 'checked' : ''}">
-          <span style="display:flex; align-items:center; gap:10px;">
-            <input type="checkbox" class="st-routine-chk" style="width:18px; height:18px;" value="${item.id}" ${isChecked ? 'checked' : ''} onchange="toggleRoutineCheckbox(this)" />
-            <span class="ml">${item.text}</span>
-          </span>
-          <span class="badge badge-gold">+${item.pts} pts</span>
-        </label>
-      `;
+      if (cnt > 0) todayPts += Number(item.pts || 0);
+      return `<div class="routine-item ${cnt > 0 ? 'checked' : ''}" style="cursor:default; gap:10px; flex-wrap:wrap;">
+        <span class="ml" style="flex:1; min-width:180px;">🔢 ${item.text}</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="number" min="0" ${dis} class="st-routine-count" data-id="${item.id}" value="${cnt > 0 ? cnt : ''}" placeholder="എണ്ണം" style="width:92px; padding:6px 10px; text-align:center;" oninput="updateRoutineCountHighlight(this)" />
+          <span class="badge badge-gold">+${item.pts} pts</span></div></div>`;
     }
+    const on = Boolean(entryMap[item.id]);
+    if (on) todayPts += Number(item.pts || 0);
+    return `<label class="routine-item ${on ? 'checked' : ''}">
+      <span style="display:flex; align-items:center; gap:10px;">
+        <input type="checkbox" ${dis} class="st-routine-chk" style="width:18px; height:18px;" value="${item.id}" ${on ? 'checked' : ''} onchange="toggleRoutineCheckbox(this)" />
+        <span class="ml">${item.text}</span></span>
+      <span class="badge badge-gold">+${item.pts} pts</span></label>`;
   }).join("");
-
+  document.getElementById("stRoutineList").innerHTML = banner + (body || `<p class="ml" style="color:var(--text-muted);">ഇന്ന് റുട്ടീൻ ഇനങ്ങളില്ല.</p>`);
   document.getElementById("stTodayRoutineScore").textContent = `ഇന്ന്: ${todayPts} / ${maxPts}`;
 }
 
@@ -1358,17 +1429,17 @@ function updateRoutineCountHighlight(inp) {
 
 function saveStudentRoutine() {
   const st = CURRENT_USER.data;
-  const today = new Date().toISOString().slice(0, 10);
-  const logKey = `${today}_${st.admNo}`;
+  const lock = routineLockState(st.std);
+  if (lock) return alert(lock === "BLOCKED" ? "ഉസ്താദ് റുട്ടീൻ എൻട്രി ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു." : "സമയം കഴിഞ്ഞു. റുട്ടീൻ ലോക്ക് ആയിരിക്കുന്നു.");
+  const logKey = `${localToday()}_${st.admNo}`;
   const entryObj = {};
-  document.querySelectorAll("#stRoutineList .st-routine-chk:checked").forEach(c => {
-    entryObj[c.value] = true;
-  });
+  document.querySelectorAll("#stRoutineList .st-routine-chk:checked").forEach(c => { entryObj[c.value] = true; });
   document.querySelectorAll("#stRoutineList .st-routine-count").forEach(inp => {
     const num = Number(inp.value || 0);
     if (num > 0) entryObj[inp.dataset.id] = num;
   });
   STATE.routineLogs[logKey] = entryObj;
+  UI_DIRTY = false;
   saveState();
   initStudentPortal();
   alert("ഇന്നത്തെ ഡെയിലി റുട്ടീൻ പോയിന്റുകൾ വിജയകരമായി സേവ് ചെയ്തു!");
@@ -1378,7 +1449,7 @@ function getFamilyFeeInfo(student, targetMonth = null) {
   const siblings = STATE.students.filter(s => s.familyId === student.familyId);
   const count = siblings.length;
   const amount = 100 + (count * 100);
-  const currentMonth = targetMonth || new Date().toISOString().slice(0, 7);
+  const currentMonth = targetMonth || localToday().slice(0, 7);
   const paidRec = STATE.monthlyFees.find(f => f.familyId === student.familyId && f.month === currentMonth && f.status === "PAID");
   return { siblings, count, amount, currentMonth, paidRec };
 }
@@ -1481,7 +1552,7 @@ function submitStudentFeePayment() {
 
   STATE.monthlyFees.push({
     receiptNo: recNo,
-    date: new Date().toISOString().slice(0, 10),
+    date: localToday(),
     month: fam.currentMonth,
     familyId: st.familyId,
     studentNames: fam.siblings.map(s => s.name).join(", "),
@@ -1505,7 +1576,7 @@ function submitExamFeePayment() {
 
   STATE.examFees.push({
     receiptNo: recNo,
-    date: new Date().toISOString().slice(0, 10),
+    date: localToday(),
     examName: "Madrasa Examination " + STATE.settings.year,
     std: st.std,
     admNo: st.admNo,
@@ -1554,11 +1625,11 @@ function renderStudentTimetableAndLessons() {
     return `<tr><td><b>${d}</b></td><td class="ml">${periods.join(" <br/> ")}</td></tr>`;
   }).join("");
 
-  const classLessons = STATE.lessons.filter(l => l.std == st.std).slice().reverse();
+  const classLessons = STATE.lessons.filter(l => l.std == st.std).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id || "").localeCompare(String(a.id || "")));
   document.getElementById("stLessonsList").innerHTML = classLessons.length ? classLessons.map(l => `
     <div style="background:var(--bg-card-2); padding:12px; border-radius:12px; margin-bottom:10px; border-left:4px solid var(--accent);">
       <div style="font-size:0.78rem; color:var(--accent-glow);">${l.date} • ${l.subject}</div>
-      <div class="ml" style="font-weight:700; margin-top:4px;">പാഠം: ${l.topic}</div>
+      <div class="ml" style="font-weight:700; margin-top:4px;">${l.kind ? "["+l.kind+"] " : ""}പാഠം: ${l.topic}</div>${l.deadline ? `<div style="font-size:0.78rem;color:#fb7185;">Deadline: ${l.deadline}</div>` : ""}
       <div class="ml" style="font-size:0.85rem; color:#fbbf24; margin-top:2px;">ഹോംവർക്ക്: ${l.hw}</div>
     </div>
   `).join("") : `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഇന്ന് പുതിയ പാഠഭാഗങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്തിട്ടില്ല.</p>`;
@@ -1698,8 +1769,8 @@ function renderStudentProgress() {
       </div>
     `;
   }
-  const myMarks = STATE.marks.filter(m => m.admNo === st.admNo);
-  const myConduct = STATE.conduct.filter(c => c.admNo === st.admNo);
+  const myMarks = STATE.marks.filter(m => String(m.admNo).trim() === String(st.admNo).trim());
+  const myConduct = STATE.conduct.filter(c => String(c.admNo).trim() === String(st.admNo).trim());
 
   let html = `<h4 class="ml" style="margin-bottom:8px; color:var(--accent-glow);">പരീക്ഷകൾ, യൂണിറ്റ് ടെസ്റ്റ് & ഡിക്ടേഷൻ</h4>`;
   if (myMarks.length) {
@@ -1741,7 +1812,7 @@ function initUstadPortal() {
   const sel = document.getElementById("ustClassSelect");
   sel.innerHTML = u.classes.map(c => `<option value="${c}">${stdLabel(c)}</option>`).join("");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
   document.getElementById("ustAttDate").value = today;
   if (document.getElementById("ustRoutineDate")) document.getElementById("ustRoutineDate").value = today;
   document.getElementById("ustLessonDate").value = today;
@@ -1760,6 +1831,10 @@ function switchUstadTab(tabId, btn) {
 }
 
 function renderUstadClassData() {
+  UI_DIRTY = false; renderUstadClassDataBase();
+  applySavedAttendance();
+}
+function renderUstadClassDataBase() {
   const std = Number(document.getElementById("ustClassSelect").value);
   const classStudents = STATE.students.filter(s => s.std === std);
   const subs = CLASS_SUBJECTS[std] || [];
@@ -1806,7 +1881,7 @@ function renderUstadClassData() {
       <td>
         <select data-adm="${s.admNo}" class="att-sel" style="width:auto; padding:5px 10px;">
           <option value="P">Present (ഹാജർ)</option>
-          <option value="A">Absent (ആബ്സെന്റ്)</option>
+          <option value="A">Absent (ആബ്സെന്റ്)</option><option value="L">Leave (അവധി)</option>
         </select>
       </td>
     </tr>
@@ -1827,9 +1902,9 @@ function renderUstadClassData() {
     <tr>
       <td>${s.admNo}</td>
       <td><b>${s.name}</b></td>
-      <td><input type="number" max="40" min="0" value="0" class="cond-b" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
-      <td><input type="number" max="30" min="0" value="0" class="cond-d" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
-      <td><input type="number" max="30" min="0" value="0" class="cond-p" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
+      <td><input type="number" max="40" min="0" placeholder="0" class="cond-b" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
+      <td><input type="number" max="30" min="0" placeholder="0" class="cond-d" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
+      <td><input type="number" max="30" min="0" placeholder="0" class="cond-p" data-adm="${s.admNo}" style="width:70px; padding:5px;" oninput="recalcConductRow(this)" /></td>
       <td><strong class="cond-tot" style="color:#fbbf24;">0</strong> / 100</td>
     </tr>
   `).join("");
@@ -1855,7 +1930,7 @@ function renderUstadClassData() {
 function toggleKusumamMember(admNo, isMember) {
   const st = STATE.students.find(s => s.admNo === admNo);
   if (!st) return;
-  st.kusumamMember = Boolean(isMember);
+  st.kusumamMember = Boolean(isMember); st.updatedAt = Date.now();
   saveState();
   renderUstadClassData();
   if (!document.getElementById("viewAdmin").classList.contains("hidden")) renderAdminStudents();
@@ -1866,9 +1941,9 @@ function renderUstadRoutineStatus() {
   if (!tbody) return;
   const std = Number(document.getElementById("ustClassSelect").value);
   const dateInp = document.getElementById("ustRoutineDate");
-  const selDate = (dateInp && dateInp.value) ? dateInp.value : new Date().toISOString().slice(0, 10);
+  const selDate = (dateInp && dateInp.value) ? dateInp.value : localToday();
   const classStudents = STATE.students.filter(s => s.std === std);
-  const routineItems = getClassRoutines(std);
+  const routineItems = routinesForDate(std, selDate);
   const maxPts = routineItems.reduce((s, it) => s + Number(it.pts || 0), 0);
 
   tbody.innerHTML = classStudents.map(s => {
@@ -1907,49 +1982,121 @@ function renderUstadRoutines() {
   if (!listEl) return;
   const std = Number(document.getElementById("ustClassSelect").value);
   const items = getClassRoutines(std);
+  const m = routineMeta(std);
   const totalPts = items.reduce((s, it) => s + Number(it.pts || 0), 0);
-
   const titleEl = document.getElementById("ustRoutineEditTitle");
   if (titleEl) titleEl.textContent = `${stdLabel(std)} — ഡെയിലി റുട്ടീൻ ക്രമീകരണം`;
   const badgeEl = document.getElementById("ustRoutineTotalPtsBadge");
   if (badgeEl) badgeEl.textContent = `ആകെ: ${totalPts} പോയിന്റ്`;
-
+  const ci = document.getElementById("ustRoutineCutoff");
+  if (ci && document.activeElement !== ci) ci.value = m.cutoff || "";
+  const bb = document.getElementById("ustRoutineBlockBtn");
+  if (bb) { bb.textContent = m.blocked ? "🔓 Unblock" : "🔒 Block"; bb.className = "btn btn-sm " + (m.blocked ? "btn-emerald" : "btn-rose"); }
+  const li = document.getElementById("ustRoutineLockInfo");
+  if (li) li.textContent = routineLockState(std) === "BLOCKED" ? "Blocked" : routineLockState(std) === "TIME_OVER" ? "Time Over / Locked" : "Open ✔";
   listEl.innerHTML = items.map((it, idx) => `
     <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card-2); padding:9px 12px; border-radius:10px; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span class="badge ${it.type === 'count' ? 'badge-paid' : 'badge-gold'}">${it.type === 'count' ? '🔢 Number' : '✓ Tick'}</span>
+        <span class="badge ${it.date ? 'badge-paid' : 'badge-gold'}">${it.date ? '📅 ' + it.date : 'Every day'}</span>
         <span class="ml">${it.text}</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="badge badge-gold">${it.pts} pts</span>
+        <button class="btn btn-ghost btn-sm" onclick="editUstadRoutineItem(${idx})">✏️</button>
         <button class="btn btn-rose btn-sm" onclick="removeUstadRoutineItem(${idx})">✕</button>
       </div>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
+
+function refreshRoutineViews() { renderUstadRoutines(); renderUstadRoutineStatus(); }
 
 function addUstadRoutineItem() {
   const std = Number(document.getElementById("ustClassSelect").value);
   const text = document.getElementById("ustNewRoutineText").value.trim();
   const type = document.getElementById("ustNewRoutineType").value || "check";
   const pts = Number(document.getElementById("ustNewRoutinePts").value || 10);
+  const date = (document.getElementById("ustNewRoutineDate") || {}).value || "";
   if (!text) return alert("റുട്ടീൻ ഇനത്തിന്റെ പേര് നൽകുക.");
-  const items = getClassRoutines(std);
-  items.push({ id: "c" + std + "_" + Date.now(), text, type, pts });
+  getClassRoutines(std).push({ id: "c" + std + "_" + Date.now(), text, type, pts, date });
   document.getElementById("ustNewRoutineText").value = "";
   document.getElementById("ustNewRoutinePts").value = "";
-  saveState();
-  renderUstadRoutines();
-  renderUstadRoutineStatus();
+  touchRoutine(std); saveState(); refreshRoutineViews();
+}
+
+function editUstadRoutineItem(idx) {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const it = getClassRoutines(std)[idx];
+  if (!it) return;
+  const t = prompt("റുട്ടീൻ പേര് (Edit text):", it.text);
+  if (t === null) return;
+  const p = prompt("പോയിന്റ് (Points):", it.pts);
+  if (p === null) return;
+  const d = prompt("തീയതി YYYY-MM-DD (ഒഴിവാക്കിയാൽ എല്ലാ ദിവസവും):", it.date || "");
+  it.text = t.trim() || it.text;
+  it.pts = Number(p) || it.pts;
+  it.date = d === null ? it.date : d.trim();
+  touchRoutine(std); saveState(); refreshRoutineViews();
 }
 
 function removeUstadRoutineItem(idx) {
   const std = Number(document.getElementById("ustClassSelect").value);
-  const items = getClassRoutines(std);
-  items.splice(idx, 1);
-  saveState();
-  renderUstadRoutines();
-  renderUstadRoutineStatus();
+  getClassRoutines(std).splice(idx, 1);
+  touchRoutine(std); saveState(); refreshRoutineViews();
+}
+
+function saveRoutineCutoff() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  routineMeta(std).cutoff = document.getElementById("ustRoutineCutoff").value || "";
+  touchRoutine(std); saveState(); refreshRoutineViews();
+  alert("കട്ട്ഓഫ് സമയം സേവ് ചെയ്തു!");
+}
+
+function toggleRoutineBlock() {
+  const std = Number(document.getElementById("ustClassSelect").value);
+  const m = routineMeta(std);
+  m.blocked = !m.blocked;
+  touchRoutine(std); saveState(); refreshRoutineViews();
+}
+
+// ---------- Attendance ----------
+function attStatsFor(st) {
+  let p = 0, a = 0, l = 0;
+  Object.values(STATE.attendance || {}).forEach(rec => {
+    const v = rec && rec[String(st.admNo)];
+    if (v === "P") p++; else if (v === "A") a++; else if (v === "L") l++;
+  });
+  const tot = p + a + l;
+  return { p, a, l, tot, pct: tot ? Math.round(p * 1000 / tot) / 10 : 0 };
+}
+
+function applySavedAttendance() {
+  const sel = document.getElementById("ustClassSelect");
+  const dEl = document.getElementById("ustAttDate");
+  if (!sel || !dEl || !document.getElementById("ustAttBody")) return;
+  const std = Number(sel.value);
+  const rec = (STATE.attendance || {})[`${dEl.value}_${std}`] || {};
+  document.querySelectorAll(".att-sel").forEach(s => { s.value = rec[s.dataset.adm] || "P"; });
+  renderAttendanceSummary(std, rec);
+}
+
+function renderAttendanceSummary(std, rec) {
+  const box = document.getElementById("ustAttSummary");
+  if (!box) return;
+  const list = STATE.students.filter(s => s.std === std);
+  let p = 0, a = 0, l = 0;
+  list.forEach(s => { const v = rec[String(s.admNo)]; if (v === "P") p++; else if (v === "A") a++; else if (v === "L") l++; });
+  const days = new Set(Object.keys(STATE.attendance || {}).filter(k => k.endsWith("_" + std))).size;
+  box.innerHTML = `
+    <div class="grid-4" style="margin-bottom:12px;">
+      <div class="stat-box"><div class="stat-label">Present</div><div class="stat-val" style="color:#34d399;">${p}</div></div>
+      <div class="stat-box"><div class="stat-label">Absent</div><div class="stat-val" style="color:#fb7185;">${a}</div></div>
+      <div class="stat-box"><div class="stat-label">Leave</div><div class="stat-val" style="color:#fbbf24;">${l}</div></div>
+      <div class="stat-box"><div class="stat-label">Working Days (class)</div><div class="stat-val">${days}</div></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Adm No</th><th>Name</th><th>Total Working Days</th><th>Present Days</th><th>Attendance %</th></tr></thead><tbody>
+    ${list.map(s => { const t = attStatsFor(s); return `<tr><td>${s.admNo}</td><td><b>${s.name}</b></td><td>${t.tot}</td><td>${t.p}</td><td><span class="badge ${t.pct >= 75 ? 'badge-paid' : 'badge-pending'}">${t.pct}%</span></td></tr>`; }).join("")}
+    </tbody></table></div>`;
 }
 
 function saveAttendance() {
@@ -1957,30 +2104,59 @@ function saveAttendance() {
   const date = document.getElementById("ustAttDate").value;
   const key = `${date}_${std}`;
   STATE.attendance[key] = {};
-  document.querySelectorAll(".att-sel").forEach(sel => {
-    STATE.attendance[key][sel.dataset.adm] = sel.value;
-  });
+  document.querySelectorAll(".att-sel").forEach(sel => { STATE.attendance[key][sel.dataset.adm] = sel.value; });
+  if (!STATE.attendanceBy) STATE.attendanceBy = {};
+  STATE.attendanceBy[key] = CURRENT_USER.data.name;
+  UI_DIRTY = false;
   saveState();
+  applySavedAttendance();
   alert("ഇന്നത്തെ ഹാജർ വിജയകരമായി സേവ് ചെയ്തു!");
 }
 
+// ---------- WhatsApp ----------
+function phoneForWa(m) {
+  const d = String(m || "").replace(/\D/g, "");
+  if (!d || d === "9999999999") return "";
+  return d.length === 10 ? "91" + d : d;
+}
+
+function showWaCenter(std, title, lines, perStudent) {
+  const link = location.origin + location.pathname;
+  const head = `*${STATE.settings.madrasaName}*\n${stdLabel(std)} — ${title}\n`;
+  const group = head + lines.join("\n") + `\n\n🔗 Portal: ${link}`;
+  const rows = STATE.students.filter(s => s.std === std).map(s => {
+    const msg = perStudent(s);
+    if (!msg) return "";
+    const ph = phoneForWa(s.mobile);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+      <span><b>${s.name}</b><br/><small style="color:var(--text-muted);">${s.mobile || "-"}</small></span>
+      ${ph ? `<a class="btn btn-emerald btn-sm" style="text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(head + msg + "\n\n🔗 Portal: " + link)}">Send WhatsApp</a>` : `<span class="badge badge-pending">No number</span>`}
+    </div>`;
+  }).join("");
+  document.getElementById("waBody").innerHTML = `
+    <p class="ml" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">${title} സേവ് ചെയ്തു. WhatsApp വഴി അറിയിക്കാം:</p>
+    <a class="btn btn-emerald" style="text-decoration:none;width:100%;justify-content:center;" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(group)}">👥 Share to Class WhatsApp Group</a>
+    <h4 style="margin:14px 0 6px;color:var(--accent-glow);">Direct Student WhatsApp</h4>
+    <div style="max-height:300px;overflow-y:auto;">${rows}</div>`;
+  document.getElementById("waModal").classList.add("open");
+}
+
+// ---------- Lessons / Marks ----------
 function postLessonUpdate() {
   const std = Number(document.getElementById("ustClassSelect").value);
-  const date = document.getElementById("ustLessonDate").value;
+  const date = document.getElementById("ustLessonDate").value || localToday();
   const subject = document.getElementById("ustLessonSubject").value;
   const topic = document.getElementById("ustLessonTopic").value.trim();
   const hw = document.getElementById("ustLessonHw").value.trim();
+  const kind = document.getElementById("ustLessonKind").value;
+  const deadline = document.getElementById("ustLessonDeadline").value;
   if (!topic) return alert("പാഠഭാഗം നൽകുക.");
-
-  STATE.lessons.push({
-    id: "LSN-" + Date.now(),
-    date, std, subject, topic, hw: hw || "-",
-    updatedBy: CURRENT_USER.data.name
-  });
+  STATE.lessons.push({ id: "LSN-" + Date.now(), date, std, subject, topic, hw: hw || "-", kind, deadline, postedAt: Date.now(), updatedBy: CURRENT_USER.data.name });
   document.getElementById("ustLessonTopic").value = "";
   document.getElementById("ustLessonHw").value = "";
   saveState();
-  alert("പാഠഭാഗവും ഹോംവർക്കും കുട്ടികളുടെ പോർട്ടലിലേക്ക് അപ്‌ഡേറ്റ് ചെയ്തു!");
+  showWaCenter(std, kind, [`📚 Subject: ${subject}`, `📝 ${kind}: ${topic}`, `✏️ Details: ${hw || "-"}`, `📅 Date: ${date}`, deadline ? `⏰ Deadline: ${deadline}` : ""].filter(Boolean),
+    s => `Assalamu Alaikum, ${s.name}\n📚 ${subject}\n📝 ${kind}: ${topic}\n✏️ ${hw || "-"}${deadline ? "\n⏰ Deadline: " + deadline : ""}`);
 }
 
 function saveClassMarks() {
@@ -1988,23 +2164,73 @@ function saveClassMarks() {
   const examType = document.getElementById("ustExamType").value;
   const subject = document.getElementById("ustMarkSubject").value;
   const maxMarks = Number(document.getElementById("ustMaxMarks").value || 50);
-  const date = new Date().toISOString().slice(0, 10);
-
+  const date = localToday();
+  const saved = {};
   document.querySelectorAll(".mark-inp").forEach(inp => {
-    if (inp.value !== "") {
-      const admNo = Number(inp.dataset.adm);
-      const st = STATE.students.find(s => s.admNo === admNo);
-      STATE.marks.push({
-        id: "MRK-" + Date.now() + "-" + admNo,
-        examType, date, std, admNo,
-        studentName: st ? st.name : "",
-        subject, maxMarks,
-        scoredMarks: Number(inp.value)
-      });
-    }
+    if (String(inp.value).trim() === "") return;
+    const admNo = Number(String(inp.dataset.adm).trim());
+    const st = STATE.students.find(s => String(s.admNo).trim() === String(admNo));
+    STATE.marks = STATE.marks.filter(m => !(String(m.admNo).trim() === String(admNo) && String(m.examType).trim() === examType && String(m.subject).trim() === subject && Number(m.std) === std));
+    STATE.marks.push({ id: `MRK-${examType}_${std}_${subject}_${admNo}`, examType, date, std, admNo, studentName: st ? st.name : "", subject, maxMarks, scoredMarks: Number(inp.value) });
+    saved[admNo] = Number(inp.value);
   });
+  if (!Object.keys(saved).length) return alert("ആദ്യം മാർക്കുകൾ നൽകുക.");
+  UI_DIRTY = false;
+  document.querySelectorAll(".mark-inp").forEach(i => { i.value = ""; });
   saveState();
-  alert("മാർക്കുകൾ സേവ് ചെയ്തു!");
+  const lines = [`📘 Exam: ${examType}`, `📚 Subject: ${subject}`, `🔢 Max Marks: ${maxMarks}`];
+  STATE.students.filter(s => s.std === std && saved[s.admNo] !== undefined).forEach(s => lines.push(`• ${s.name}: ${saved[s.admNo]}/${maxMarks}`));
+  showWaCenter(std, "Marks Update", lines,
+    s => saved[s.admNo] === undefined ? null : `Assalamu Alaikum, ${s.father}\n${s.name}\n📘 ${examType} — ${subject}\n🎯 Marks: ${saved[s.admNo]} / ${maxMarks}`);
+}
+
+// ---------- Class & Student Manager ----------
+function renderStudentManager(prefix) {
+  const box = document.getElementById(prefix + "Box");
+  const sel = document.getElementById(prefix + "Filter");
+  if (!box || !sel) return;
+  if (!sel.options.length) {
+    sel.innerHTML = `<option value="ALL">All Classes</option>` + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${stdLabel(i + 1)}</option>`).join("");
+  }
+  let html = "";
+  for (let c = 1; c <= 12; c++) {
+    if (sel.value !== "ALL" && Number(sel.value) !== c) continue;
+    const list = STATE.students.filter(s => Number(s.std) === c);
+    html += `<h4 style="margin:12px 0 6px;color:var(--accent-glow);">${stdLabel(c)} <span class="badge badge-gold">${list.length}</span></h4>`;
+    if (!list.length) continue;
+    html += `<div class="table-wrap"><table><thead><tr><th>Adm</th><th>Name</th><th>Father</th><th>Mobile</th><th>Family</th><th>Action</th></tr></thead><tbody>${list.map(s => `
+      <tr><td>${s.admNo}</td><td><b>${s.name}</b></td><td>${s.father}</td><td>${s.mobile}</td><td>${s.familyId}</td>
+      <td><button class="btn btn-gold btn-sm" onclick="openStudentEdit(${s.admNo})">✏️ Edit / Transfer</button></td></tr>`).join("")}</tbody></table></div>`;
+  }
+  box.innerHTML = html;
+}
+
+function openStudentEdit(admNo) {
+  const s = STATE.students.find(x => Number(x.admNo) === Number(admNo));
+  if (!s) return;
+  document.getElementById("seAdm").value = s.admNo;
+  document.getElementById("seName").value = s.name;
+  document.getElementById("seFather").value = s.father;
+  document.getElementById("seMobile").value = s.mobile;
+  document.getElementById("seFamily").value = s.familyId;
+  document.getElementById("seStd").innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${Number(s.std) === i + 1 ? "selected" : ""}>${stdLabel(i + 1)}</option>`).join("");
+  document.getElementById("studentEditModal").classList.add("open");
+}
+
+function saveStudentEdit() {
+  const s = STATE.students.find(x => Number(x.admNo) === Number(document.getElementById("seAdm").value));
+  if (!s) return;
+  s.name = document.getElementById("seName").value.trim().toUpperCase() || s.name;
+  s.father = document.getElementById("seFather").value.trim().toUpperCase() || s.father;
+  s.mobile = document.getElementById("seMobile").value.trim() || s.mobile;
+  s.familyId = document.getElementById("seFamily").value.trim() || s.familyId;
+  s.std = Number(document.getElementById("seStd").value);
+  s.updatedAt = Date.now();
+  closeModal("studentEditModal");
+  saveState();
+  renderStudentManager("sadrSm"); renderStudentManager("admSm");
+  if (CURRENT_USER && CURRENT_USER.role === "ustad") { renderUstadClassData(); renderSadrMaster(); }
+  alert("വിദ്യാർത്ഥിയുടെ വിവരങ്ങൾ സേവ് ചെയ്ത് Sync ചെയ്തു!");
 }
 
 function recalcConductRow(el) {
@@ -2030,6 +2256,7 @@ function saveConductMarks() {
     }
   });
   saveState();
+  UI_DIRTY = false;
   alert("100-മാർക്ക് സ്വഭാവ & വസ്ത്രധാരണ മൂല്യനിർണ്ണയം സേവ് ചെയ്തു!");
 }
 
@@ -2071,7 +2298,7 @@ function toggleStudentFund(fundId, admNo, markPaid) {
   if (markPaid) {
     STATE.fundEntries.push({
       id: "FE-" + Date.now(),
-      date: new Date().toISOString().slice(0, 10),
+      date: localToday(),
       fundId: fund.id,
       fundTitle: fund.title,
       std: st.std,
@@ -2132,11 +2359,12 @@ function saveClassTimetable() {
 
 // SADR USTAD MASTER DASHBOARD (HAK321)
 function renderSadrMaster() {
+  renderStudentManager("sadrSm");
   const monthInp = document.getElementById("sadrFeeMonth");
   if (monthInp && !monthInp.value) {
-    monthInp.value = new Date().toISOString().slice(0, 7);
+    monthInp.value = localToday().slice(0, 7);
   }
-  const selectedMonth = (monthInp && monthInp.value) ? monthInp.value : new Date().toISOString().slice(0, 7);
+  const selectedMonth = (monthInp && monthInp.value) ? monthInp.value : localToday().slice(0, 7);
   let paidCount = 0;
   let totalMonthlyCollected = 0;
   const countedFamilies = new Set();
@@ -2288,7 +2516,7 @@ function sadrMarkFamilyPaid(familyId, targetMonth = null) {
 
   STATE.monthlyFees.push({
     receiptNo: recNo,
-    date: new Date().toISOString().slice(0, 10),
+    date: localToday(),
     month: fam.currentMonth,
     familyId,
     studentNames: fam.siblings.map(s => s.name).join(", "),
@@ -2358,6 +2586,7 @@ function renderAdminUstads() {
 }
 
 function renderAdminStudents() {
+  renderStudentManager("admSm");
   const q = (document.getElementById("admStudentSearch").value || "").toLowerCase();
   const list = STATE.students.filter(s =>
     s.name.toLowerCase().includes(q) || String(s.admNo).includes(q) || s.loginId.toLowerCase().includes(q)
@@ -2383,7 +2612,7 @@ function renderAdminStudents() {
 function promoteAllStudents() {
   if (!confirm("എല്ലാ വിദ്യാർത്ഥികളെയും അടുത്ത ക്ലാസിലേക്ക് (+1 Class) പ്രൊമോട്ട് ചെയ്യണമോ?")) return;
   STATE.students.forEach(s => {
-    if (s.std < 12) s.std += 1;
+    if (s.std < 12) { s.std += 1; s.updatedAt = Date.now(); }
   });
   saveState();
   renderAdminStudents();
@@ -2395,6 +2624,7 @@ function resetAllScoresModal() {
 }
 
 function executeScoreReset() {
+  STATE.resetAt = Date.now();
   STATE.routineLogs = {};
   STATE.marks = [];
   STATE.conduct = [];
@@ -2447,6 +2677,8 @@ async function syncNowToSheets(silent = false) {
 
 async function loadFromSheets(refreshUI = false) {
   if (Date.now() - LAST_LOCAL_SAVE_TS < 4000) return;
+  const ae = document.activeElement;
+  if (refreshUI && CURRENT_USER && (UI_DIRTY || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))) return; // never overwrite active typing
   const url = STATE.settings.sheetsUrl || DEFAULT_SHEETS_URL;
   if (!url) return;
   const badge = document.getElementById("syncStatusBadge");
@@ -2628,6 +2860,9 @@ function toggleLanguage() {
   if (CURRENT_USER && CURRENT_USER.role === "ustad") renderUstadClassData();
 }
 
+setInterval(() => {
+  if (CURRENT_USER && CURRENT_USER.role === 'student' && !UI_DIRTY && !(document.activeElement && document.activeElement.tagName === 'INPUT')) renderStudentRoutine();
+}, 30000);
 // Initial boot
 applyBranding();
 applyLanguageUI();
