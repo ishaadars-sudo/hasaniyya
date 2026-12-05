@@ -2800,13 +2800,28 @@ async function syncNowToSheets(silent = false) {
   badge.textContent = "Syncing...";
   badge.classList.remove("hidden");
 
+  const body = JSON.stringify({ action: "syncFullState", state: STATE });
+  const hdrs = { "Content-Type": "text/plain;charset=utf-8" };
   try {
-    await fetch(url, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "syncFullState", state: STATE })
-    });
+    let result = null;
+    try {
+      const res = await fetch(url, { method: "POST", headers: hdrs, body });
+      result = await res.json();
+    } catch (readErr) {
+      // response not readable (CORS) -> fall back to fire-and-forget
+      await fetch(url, { method: "POST", mode: "no-cors", headers: hdrs, body });
+    }
+    if (result && result.ok === false) {
+      badge.textContent = "Sync ERROR ⚠";
+      badge.title = String(result.error || "");
+      console.error("Sheet sync error:", result.error);
+      if (!window.__lastSyncAlert || Date.now() - window.__lastSyncAlert > 60000) {
+        window.__lastSyncAlert = Date.now();
+        alert("Google Sheet-ലേക്ക് സേവ് പരാജയപ്പെട്ടു: " + result.error);
+      }
+      return;
+    }
+    badge.title = "";
     badge.textContent = "Synced ✔";
     if (!silent) alert("Google Sheet-ലേക്ക് ഡാറ്റ വിജയകരമായി Sync ചെയ്തു!");
   } catch (err) {
@@ -2816,7 +2831,7 @@ async function syncNowToSheets(silent = false) {
 }
 
 async function loadFromSheets(refreshUI = false) {
-  if (Date.now() - LAST_LOCAL_SAVE_TS < 4000) return;
+  if (Date.now() - LAST_LOCAL_SAVE_TS < 15000) return;
   const ae = document.activeElement;
   if (refreshUI && CURRENT_USER && (UI_DIRTY || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))) return; // never overwrite active typing
   const url = STATE.settings.sheetsUrl || DEFAULT_SHEETS_URL;
@@ -2833,6 +2848,7 @@ async function loadFromSheets(refreshUI = false) {
       const remote = json.state;
       const base = getDefaultState();
       const savedUrl = STATE.settings.sheetsUrl || DEFAULT_SHEETS_URL;
+      const LOCAL = STATE;
       STATE = Object.assign(base, remote);
       if (!STATE.settings) STATE.settings = base.settings;
       if (!STATE.settings.sheetsUrl) STATE.settings.sheetsUrl = savedUrl;
@@ -2872,6 +2888,21 @@ async function loadFromSheets(refreshUI = false) {
       if (remote.classExamFees && typeof remote.classExamFees === "object") {
         STATE.classExamFees = remote.classExamFees;
       }
+      // Never lose records that are saved locally but not yet in the sheet (failed / slow sync)
+      let pendingLocal = false;
+      const keepLocal = (key, kfn) => {
+        if ((key === "marks" || key === "conduct") && Number(LOCAL.resetAt || 0) > Number(remote.resetAt || 0)) return;
+        const rem = Array.isArray(STATE[key]) ? STATE[key] : [];
+        const have = new Set(rem.map(kfn));
+        const extra = (Array.isArray(LOCAL[key]) ? LOCAL[key] : []).filter(x => !have.has(kfn(x)));
+        if (extra.length) { STATE[key] = rem.concat(extra); pendingLocal = true; }
+      };
+      keepLocal("marks", m => m.id || (m.date + "_" + m.examType + "_" + m.admNo + "_" + m.subject));
+      keepLocal("conduct", c => c.month + "_" + c.admNo);
+      keepLocal("lessons", l => l.id);
+      keepLocal("quizzes", q => q.id);
+      keepLocal("monthlyFees", m => m.receiptNo);
+      keepLocal("examFees", e => e.receiptNo);
       const seeded = seedHistoricalFees();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
       applyBranding();
@@ -2893,7 +2924,7 @@ async function loadFromSheets(refreshUI = false) {
           }
         }
       }
-      if (seeded) saveState();
+      if (seeded) saveState(); else if (pendingLocal) syncNowToSheets(true);
     }
   } catch (e) {
     console.log("Sheet load skipped or offline:", e);
