@@ -255,6 +255,10 @@
             <div class="stat-val" id="stMonthlyPts" style="color:#fbbf24;">0</div>
           </div>
           <div class="stat-box">
+            <div class="stat-label ml">ക്വിസ് പോയിന്റ്</div>
+            <div class="stat-val" id="stQuizPts" style="color:#a78bfa;">0</div>
+          </div>
+          <div class="stat-box">
             <div class="stat-label ml">ഫീസ് സ്റ്റാറ്റസ്</div>
             <div id="stFeeHeaderStatus" style="margin-top:6px;"><span class="badge badge-pending">PENDING</span></div>
           </div>
@@ -581,6 +585,10 @@
           <textarea id="ustQuizRaw" rows="6" placeholder="വുളൂഇന്റെ ഫർളുകൾ എത്ര? | 4 | 6 | 5 | 7 | B&#10;ഖുർആനിലെ ഏറ്റവും വലിയ സൂറത്ത് ഏത്? | യാസീൻ | അൽ-ബഖറ | ഫാത്തിഹ | ഇഖ്‌ലാസ് | B"></textarea>
         </div>
         <button class="btn btn-primary" onclick="publishClassQuiz()">ക്വിസ് പോസ്റ്റ് ചെയ്യുക</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ml">📊 ക്വിസ് മാനേജ്‌മെന്റ് & ലൈവ് പെർഫോമൻസ് (Live Quiz Status)</span></div>
+        <div id="ustQuizManage"></div>
       </div>
     </div>
 
@@ -1175,6 +1183,7 @@ document.addEventListener("input", e => { if (e.target.matches && e.target.match
 document.addEventListener("change", e => { if (e.target.matches && e.target.matches(".att-sel,.st-routine-chk,.st-fee-chk")) UI_DIRTY = true; });
 let CURRENT_USER = null;
 let quizTimerInterval = null;
+let QUIZ_RUNNING = null;
 
 let LAST_LOCAL_SAVE_TS = 0;
 function saveState(syncRemote = true) {
@@ -1281,6 +1290,7 @@ function showPortal(viewId) {
 
 function logout() {
   UI_DIRTY = false;
+  if (QUIZ_RUNNING) finishClassQuiz(QUIZ_RUNNING.quizId, true, true);
   if (quizTimerInterval) clearInterval(quizTimerInterval);
   CURRENT_USER = null;
   document.getElementById("loginIdInput").value = "";
@@ -1399,6 +1409,7 @@ function initStudentPortal() {
   const att = attStatsFor(st);
   document.getElementById("stMeta").textContent += ` | Attendance: ${att.pct}% (${att.p}/${att.tot} days)`;
   document.getElementById("stMonthlyPts").textContent = totals.monthly;
+  document.getElementById("stQuizPts").textContent = quizResultsForStudent(st.admNo).filter(x => !x.inProgress).reduce((a, x) => a + x.pts, 0);
 
   renderStudentRoutine();
   renderStudentFees();
@@ -1858,10 +1869,35 @@ function renderStudentTimetableAndLessons() {
   `).join("") : `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഇന്ന് പുതിയ പാഠഭാഗങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്തിട്ടില്ല.</p>`;
 }
 
+function getClassQuiz(std) {
+  const l = STATE.quizzes.filter(q => q.std == std);
+  return l.length ? l[l.length - 1] : null;
+}
+
+function quizResultsForStudent(admNo) {
+  return Object.entries(STATE.quizSubmissions || {})
+    .filter(([k]) => k.endsWith("_" + admNo))
+    .map(([k, sub]) => {
+      const qid = k.slice(0, k.lastIndexOf("_"));
+      const q = STATE.quizzes.find(x => x.id === qid);
+      return {
+        quizId: qid,
+        title: sub.title || (q && q.title) || qid,
+        date: sub.date || "",
+        score: Number(sub.score || 0),
+        total: Number(sub.total || (q ? q.questions.length : 0)),
+        locked: !!sub.locked,
+        inProgress: !!sub.inProgress,
+        pts: Number(sub.score || 0) * 10
+      };
+    });
+}
+
 function renderStudentQuiz() {
+  if (QUIZ_RUNNING) return; // never redraw a quiz that is running
   const st = CURRENT_USER.data;
   const container = document.getElementById("stQuizContainer");
-  const quiz = STATE.quizzes.filter(q => q.std == st.std).slice(-1)[0];
+  const quiz = getClassQuiz(st.std);
 
   if (!quiz) {
     container.innerHTML = `<p class="ml" style="color:var(--text-muted);">നിങ്ങളുടെ ക്ലാസിന് നിലവിൽ പുതിയ ഡെയിലി ക്വിസ് പോസ്റ്റ് ചെയ്തിട്ടില്ല.</p>`;
@@ -1869,7 +1905,13 @@ function renderStudentQuiz() {
   }
 
   const subKey = `${quiz.id}_${st.admNo}`;
-  const existing = STATE.quizSubmissions[subKey];
+  let existing = STATE.quizSubmissions[subKey];
+
+  // student left / reloaded the page in the middle of the quiz -> locked
+  if (existing && existing.inProgress) {
+    existing = STATE.quizSubmissions[subKey] = Object.assign({}, existing, { inProgress: false, locked: true, score: 0, total: quiz.questions.length, finishedAt: Date.now() });
+    saveState();
+  }
 
   if (existing) {
     container.innerHTML = `
@@ -1877,9 +1919,17 @@ function renderStudentQuiz() {
         <span class="badge ${existing.locked ? 'badge-pending' : 'badge-paid'}">${existing.locked ? 'TAB SWITCH LOCKED' : 'COMPLETED'}</span>
         <h3 class="ml" style="margin-top:10px;">${quiz.title}</h3>
         <div style="font-size:2rem; font-weight:800; color:#fbbf24; margin:10px 0;">Score: ${existing.score} / ${existing.total}</div>
-        <p class="ml" style="font-size:0.84rem; color:var(--text-muted);">ഈ ക്വിസ് നിങ്ങൾ പൂർത്തിയാക്കിയിട്ടുണ്ട്.</p>
+        <div class="ml" style="color:#a78bfa; font-weight:700;">ക്വിസ് പോയിന്റ്: ${Number(existing.score || 0) * 10}</div>
+        <p class="ml" style="font-size:0.84rem; color:var(--text-muted); margin-top:8px;">ഈ ക്വിസ് നിങ്ങൾ പൂർത്തിയാക്കിയിട്ടുണ്ട്.</p>
       </div>
     `;
+    return;
+  }
+
+  if (quiz.status === "stopped") {
+    container.innerHTML = `<div style="text-align:center; padding:20px;"><span class="badge badge-pending">STOPPED</span>
+      <h3 class="ml" style="margin-top:10px;">${quiz.title}</h3>
+      <p class="ml" style="font-size:0.88rem; color:var(--text-muted);">ഈ ക്വിസ് ഉസ്താദ് നിർത്തിവെച്ചിരിക്കുന്നു.</p></div>`;
     return;
   }
 
@@ -1888,7 +1938,7 @@ function renderStudentQuiz() {
       <span class="badge badge-gold">⏱️ സമയം: ${quiz.timer} മിനിറ്റ്</span>
       <h3 class="ml" style="margin:10px 0;">${quiz.title}</h3>
       <p class="ml" style="font-size:0.84rem; color:#fb7185; margin-bottom:14px;">
-        ⚠️ ശ്രദ്ധിക്കുക: ക്വിസ് ആരംഭിച്ച ശേഷം പേജിൽ നിന്ന് പുറത്തേക്ക് പോവുകയോ മറ്റൊരു ടാബ് തുറക്കുകയോ ചെയ്താൽ ക്വിസ് ഉടൻ ലോക്ക് ആകുന്നതാണ്!
+        ⚠️ ശ്രദ്ധിക്കുക: ക്വിസ് ആരംഭിച്ച ശേഷം പേജിൽ നിന്ന് പുറത്തേക്ക് പോവുകയോ മറ്റൊരു ടാബ് തുറക്കുകയോ പേജ് റീലോഡ് ചെയ്യുകയോ ചെയ്താൽ ക്വിസ് ഉടൻ ലോക്ക് ആകുന്നതാണ്!
       </p>
       <button class="btn btn-primary" onclick="startClassQuiz('${quiz.id}')">ക്വിസ് ആരംഭിക്കുക (Start Quiz)</button>
     </div>
@@ -1896,17 +1946,28 @@ function renderStudentQuiz() {
 }
 
 function startClassQuiz(quizId) {
+  if (QUIZ_RUNNING) return;
   const st = CURRENT_USER.data;
   const quiz = STATE.quizzes.find(q => q.id === quizId);
   if (!quiz) return;
+  if (quiz.status === "stopped") { alert("ഈ ക്വിസ് ഉസ്താദ് നിർത്തിവെച്ചിരിക്കുന്നു."); renderStudentQuiz(); return; }
+  const key = `${quiz.id}_${st.admNo}`;
+  if (STATE.quizSubmissions[key]) { renderStudentQuiz(); return; }
 
-  let secondsLeft = Number(quiz.timer || 5) * 60;
+  // mark as "attempting now" so the ustad can see it live
+  STATE.quizSubmissions[key] = {
+    quizId: quiz.id, title: quiz.title, std: st.std, admNo: st.admNo, name: st.name,
+    date: localToday(), score: 0, total: quiz.questions.length,
+    locked: false, inProgress: true, startedAt: Date.now()
+  };
+  saveState();
+
+  const endAt = Date.now() + Number(quiz.timer || 5) * 60000;
   const container = document.getElementById("stQuizContainer");
-
   container.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-soft);">
       <h3 class="ml">${quiz.title}</h3>
-      <span id="quizLiveClock" class="badge badge-pending" style="font-size:1rem;">05:00</span>
+      <span id="quizLiveClock" class="badge badge-pending" style="font-size:1rem;">--:--</span>
     </div>
     <div id="quizQuestionsForm">
       ${quiz.questions.map((q, idx) => `
@@ -1924,47 +1985,129 @@ function startClassQuiz(quizId) {
     <button class="btn btn-emerald" onclick="finishClassQuiz('${quiz.id}', false)">ഉത്തരങ്ങൾ സമർപ്പിക്കുക (Submit)</button>
   `;
 
-  const onVisChange = () => {
-    if (document.hidden) {
-      document.removeEventListener("visibilitychange", onVisChange);
-      finishClassQuiz(quiz.id, true);
-    }
-  };
-  document.addEventListener("visibilitychange", onVisChange);
-
-  quizTimerInterval = setInterval(() => {
-    secondsLeft--;
-    const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-    const s = String(secondsLeft % 60).padStart(2, "0");
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
     const clock = document.getElementById("quizLiveClock");
-    if (clock) clock.textContent = `${m}:${s}`;
-    if (secondsLeft <= 0) {
-      document.removeEventListener("visibilitychange", onVisChange);
-      finishClassQuiz(quiz.id, false);
-    }
-  }, 1000);
+    if (clock) clock.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    if (left <= 0) finishClassQuiz(quiz.id, false);
+  };
+  const onVis = () => { if (document.hidden) finishClassQuiz(quiz.id, true); };
+  document.addEventListener("visibilitychange", onVis);
+  QUIZ_RUNNING = { quizId: quiz.id, quiz, onVis, interval: setInterval(tick, 500) };
+  tick();
 }
 
-function finishClassQuiz(quizId, wasLocked) {
-  if (quizTimerInterval) clearInterval(quizTimerInterval);
-  const st = CURRENT_USER.data;
-  const quiz = STATE.quizzes.find(q => q.id === quizId);
-  if (!quiz) return;
+function finishClassQuiz(quizId, wasLocked, silent) {
+  const run = QUIZ_RUNNING;
+  if (!run || run.quizId !== quizId) return; // already finished -> no double submit
+  clearInterval(run.interval);
+  document.removeEventListener("visibilitychange", run.onVis);
+  QUIZ_RUNNING = null;
 
+  const st = CURRENT_USER.data;
+  const quiz = run.quiz;
   let score = 0;
   quiz.questions.forEach((q, idx) => {
     const sel = document.querySelector(`input[name="q_${idx}"]:checked`);
     if (sel && sel.value === q.ans) score++;
   });
 
-  STATE.quizSubmissions[`${quiz.id}_${st.admNo}`] = {
-    score,
-    total: quiz.questions.length,
-    locked: wasLocked
-  };
+  const key = `${quiz.id}_${st.admNo}`;
+  STATE.quizSubmissions[key] = Object.assign({}, STATE.quizSubmissions[key] || {}, {
+    quizId: quiz.id, title: quiz.title, std: st.std, admNo: st.admNo, name: st.name,
+    date: localToday(), score, total: quiz.questions.length,
+    locked: !!wasLocked, inProgress: false, finishedAt: Date.now()
+  });
   saveState();
-  if (wasLocked) alert("മറ്റൊരു ടാബിലേക്ക് മാറിയതിനാൽ ക്വിസ് ലോക്ക് ചെയ്ത് സബ്മിറ്റ് ചെയ്തിരിക്കുന്നു!");
+  if (wasLocked && !silent) alert("മറ്റൊരു ടാബിലേക്ക് മാറിയതിനാൽ ക്വിസ് ലോക്ക് ചെയ്ത് സബ്മിറ്റ് ചെയ്തിരിക്കുന്നു!");
   initStudentPortal();
+}
+
+// ---------- Ustad: live quiz status / stop / delete ----------
+let QUIZ_OPEN = new Set();
+let QUIZ_OPEN_SEEDED = false;
+function toggleQuizOpen(id, open) { if (open) QUIZ_OPEN.add(id); else QUIZ_OPEN.delete(id); }
+
+function renderUstadQuizManage() {
+  const box = document.getElementById("ustQuizManage");
+  const sel = document.getElementById("ustClassSelect");
+  if (!box || !sel) return;
+  const std = Number(sel.value);
+  const students = STATE.students.filter(s => s.std === std);
+  const quizzes = STATE.quizzes.filter(q => q.std == std).slice().reverse();
+  if (!quizzes.length) {
+    box.innerHTML = `<p class="ml" style="color:var(--text-muted); font-size:0.85rem;">ഈ ക്ലാസിൽ ക്വിസുകളൊന്നും പോസ്റ്റ് ചെയ്തിട്ടില്ല.</p>`;
+    return;
+  }
+  if (!QUIZ_OPEN_SEEDED) { QUIZ_OPEN.add(quizzes[0].id); QUIZ_OPEN_SEEDED = true; }
+
+  const perf = students.map(s => {
+    const r = quizResultsForStudent(s.admNo).filter(x => !x.inProgress);
+    return { s, n: r.length, pts: r.reduce((a, x) => a + x.pts, 0) };
+  }).sort((a, b) => b.pts - a.pts);
+  let html = `<h4 class="ml" style="margin-bottom:8px; color:#a78bfa;">ഓരോ വിദ്യാർത്ഥിയുടെയും ആകെ ക്വിസ് പെർഫോമൻസ്</h4>
+    <div class="table-wrap" style="max-height:280px; margin-bottom:16px;"><table>
+      <thead><tr><th>#</th><th>Adm No</th><th>വിദ്യാർത്ഥി</th><th>എഴുതിയ ക്വിസുകൾ</th><th>ആകെ ക്വിസ് പോയിന്റ്</th></tr></thead>
+      <tbody>${perf.map((p, i) => `<tr><td>${i + 1}</td><td>${p.s.admNo}</td><td><b>${p.s.name}</b></td><td>${p.n}</td><td><b style="color:#a78bfa;">${p.pts}</b></td></tr>`).join("")}</tbody>
+    </table></div>`;
+
+  html += quizzes.map((q, i) => {
+    const stopped = q.status === "stopped";
+    let att = 0, done = 0, none = 0;
+    const rows = students.map(s => {
+      const sub = STATE.quizSubmissions[`${q.id}_${s.admNo}`];
+      let badge, score = "—", pts = "—";
+      if (!sub) { none++; badge = `<span class="badge badge-gold">Not started</span>`; }
+      else if (sub.inProgress) {
+        const fresh = Date.now() - Number(sub.startedAt || 0) < (Number(q.timer || 5) + 1) * 60000;
+        if (fresh) { att++; badge = `<span class="badge badge-pending">⏳ ഇപ്പോൾ എഴുതുന്നു</span>`; }
+        else { done++; badge = `<span class="badge badge-pending">Left unfinished</span>`; score = `0 / ${sub.total}`; pts = 0; }
+      } else {
+        done++;
+        badge = sub.locked ? `<span class="badge badge-pending">Tab-locked</span>` : `<span class="badge badge-paid">Completed</span>`;
+        score = `${sub.score} / ${sub.total}`; pts = Number(sub.score || 0) * 10;
+      }
+      return `<tr><td>${s.admNo}</td><td><b>${s.name}</b></td><td>${badge}</td><td>${score}</td><td><b style="color:#a78bfa;">${pts}</b></td></tr>`;
+    }).join("");
+    return `
+      <details ${QUIZ_OPEN.has(q.id) ? "open" : ""} ontoggle="toggleQuizOpen('${q.id}', this.open)" style="background:var(--bg-card-2); border:1px solid var(--border-soft); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+        <summary class="ml" style="cursor:pointer; font-weight:700; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span>${q.title}</span>
+          <span class="badge ${stopped ? 'badge-pending' : 'badge-paid'}">${stopped ? 'STOPPED' : 'ACTIVE'}</span>
+          ${i === 0 ? '<span class="badge badge-gold">വിദ്യാർത്ഥികൾക്ക് കാണുന്ന ക്വിസ്</span>' : ''}
+          <span style="font-size:0.78rem; color:var(--text-muted); font-weight:400;">⏳ ${att} | ✔ ${done} | ➖ ${none}</span>
+        </summary>
+        <div style="margin:10px 0; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm ${stopped ? 'btn-emerald' : 'btn-gold'}" onclick="setQuizStopped('${q.id}', ${!stopped})">${stopped ? '▶️ വീണ്ടും തുടങ്ങുക (Resume)' : '⏹️ ക്വിസ് നിർത്തുക (Stop)'}</button>
+          <button class="btn btn-rose btn-sm" onclick="deleteClassQuiz('${q.id}')">🗑️ ക്വിസ് ഡിലീറ്റ് ചെയ്യുക</button>
+        </div>
+        <div class="table-wrap" style="max-height:340px;"><table>
+          <thead><tr><th>Adm No</th><th>വിദ്യാർത്ഥി</th><th>സ്റ്റാറ്റസ്</th><th>സ്കോർ</th><th>പോയിന്റ്</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+      </details>`;
+  }).join("");
+  box.innerHTML = html;
+}
+
+function setQuizStopped(quizId, stop) {
+  const q = STATE.quizzes.find(x => x.id === quizId);
+  if (!q) return;
+  q.status = stop ? "stopped" : "active";
+  q.updatedAt = Date.now();
+  saveState();
+  renderUstadQuizManage();
+}
+
+function deleteClassQuiz(quizId) {
+  const q = STATE.quizzes.find(x => x.id === quizId);
+  if (!q) return;
+  if (!confirm(`"${q.title}" ക്വിസ് ഡിലീറ്റ് ചെയ്യണമോ?\n(വിദ്യാർത്ഥികൾക്ക് ഇതിനകം ലഭിച്ച പോയിന്റുകൾ നിലനിൽക്കും)`)) return;
+  if (!Array.isArray(STATE.deletedQuizIds)) STATE.deletedQuizIds = [];
+  if (!STATE.deletedQuizIds.includes(quizId)) STATE.deletedQuizIds.push(quizId);
+  STATE.quizzes = STATE.quizzes.filter(x => x.id !== quizId);
+  saveState();
+  renderUstadQuizManage();
 }
 
 function downloadProgressReportPDF() {
@@ -2003,6 +2146,17 @@ function renderStudentProgress() {
     </table></div>`;
   } else {
     html += `<p class="ml" style="color:var(--text-muted); font-size:0.84rem; margin-bottom:14px;">മാർക്കുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</p>`;
+  }
+
+  const myQuiz = quizResultsForStudent(st.admNo).filter(x => !x.inProgress).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  html += `<h4 class="ml" style="margin-bottom:8px; color:#a78bfa;">ഡെയിലി ക്വിസ് ഫലങ്ങൾ (Quiz Results)</h4>`;
+  if (myQuiz.length) {
+    html += `<div class="table-wrap" style="margin-bottom:16px;"><table>
+      <thead><tr><th>തീയതി</th><th>ക്വിസ്</th><th>സ്കോർ</th><th>പോയിന്റ്</th><th>സ്റ്റാറ്റസ്</th></tr></thead>
+      <tbody>${myQuiz.map(r => `<tr><td>${r.date}</td><td class="ml">${r.title}</td><td><b>${r.score} / ${r.total}</b></td><td><b style="color:#a78bfa;">${r.pts}</b></td><td>${r.locked ? 'Tab-locked' : 'Completed'}</td></tr>`).join("")}</tbody>
+    </table></div>`;
+  } else {
+    html += `<p class="ml" style="color:var(--text-muted); font-size:0.84rem; margin-bottom:14px;">ക്വിസുകൾ ഇതുവരെ എഴുതിയിട്ടില്ല.</p>`;
   }
 
   html += `<h4 class="ml" style="margin-bottom:8px; color:#fbbf24;">100-മാർക്ക് സ്വഭാവം & വസ്ത്രധാരണ മൂല്യനിർണ്ണയം</h4>`;
@@ -2112,6 +2266,7 @@ function renderUstadClassDataBase() {
 
   renderUstadRoutineStatus();
   renderUstadRoutines();
+  renderUstadQuizManage();
 
   document.getElementById("ustMarksBody").innerHTML = classStudents.map(s => `
     <tr>
@@ -2556,27 +2711,30 @@ function publishClassQuiz() {
   const raw = document.getElementById("ustQuizRaw").value.trim();
   if (!title || !raw) return alert("ക്വിസ് തലക്കെട്ടും ചോദ്യങ്ങളും നൽകുക.");
 
-  const questions = raw.split("\n").map(line => {
+  const lines = raw.split(/\r?\n/).filter(l => l.trim());
+  const questions = lines.map(line => {
     const parts = line.split("|").map(p => p.trim());
     if (parts.length < 6) return null;
-    return {
-      q: parts[0],
-      opts: [parts[1], parts[2], parts[3], parts[4]],
-      ans: parts[5].toUpperCase()
-    };
+    const ans = parts[5].toUpperCase();
+    if (!["A", "B", "C", "D"].includes(ans)) return null;
+    return { q: parts[0], opts: [parts[1], parts[2], parts[3], parts[4]], ans };
   }).filter(Boolean);
 
-  if (!questions.length) return alert("ചോദ്യങ്ങളുടെ ഫോർമാറ്റ് ശരിയല്ല. | ചിഹ്നം ഉപയോഗിച്ച് A, B, C, D ഓപ്ഷനുകൾ നൽകുക.");
+  if (!questions.length) return alert("ചോദ്യങ്ങളുടെ ഫോർമാറ്റ് ശരിയല്ല. | ചിഹ്നം ഉപയോഗിച്ച് A, B, C, D ഓപ്ഷനുകളും അവസാനം ശരിയുത്തരവും (A/B/C/D) നൽകുക.");
+  const skipped = lines.length - questions.length;
 
   STATE.quizzes.push({
     id: "QZ-" + Date.now(),
     std, title, timer, questions,
+    status: "active",
+    createdAt: Date.now(), updatedAt: Date.now(),
     createdBy: CURRENT_USER.data.name
   });
   document.getElementById("ustQuizTitle").value = "";
   document.getElementById("ustQuizRaw").value = "";
   saveState();
-  alert(`${stdLabel(std)} ക്ലാസിലേക്ക് ${questions.length} ചോദ്യങ്ങളുള്ള ക്വിസ് പോസ്റ്റ് ചെയ്തു!`);
+  renderUstadQuizManage();
+  alert(`${stdLabel(std)} ക്ലാസിലേക്ക് ${questions.length} ചോദ്യങ്ങളുള്ള ക്വിസ് പോസ്റ്റ് ചെയ്തു!` + (skipped ? `\n(ഫോർമാറ്റ് തെറ്റിയ ${skipped} വരി ഒഴിവാക്കി)` : ""));
 }
 
 function saveClassTimetable() {
@@ -2914,6 +3072,7 @@ async function syncNowToSheets(silent = false) {
 
 async function loadFromSheets(refreshUI = false) {
   if (Date.now() - LAST_LOCAL_SAVE_TS < 15000) return;
+  if (refreshUI && QUIZ_RUNNING) return; // never disturb a running quiz
   const ae = document.activeElement;
   if (refreshUI && CURRENT_USER && (UI_DIRTY || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)))) return; // never overwrite active typing
   const url = STATE.settings.sheetsUrl || DEFAULT_SHEETS_URL;
@@ -2985,6 +3144,23 @@ async function loadFromSheets(refreshUI = false) {
       keepLocal("quizzes", q => q.id);
       keepLocal("monthlyFees", m => m.receiptNo);
       keepLocal("examFees", e => e.receiptNo);
+      // quizzes: keep newest stop/resume state, honour deletions
+      (LOCAL.quizzes || []).forEach(lq => {
+        const rq = (STATE.quizzes || []).find(x => x.id === lq.id);
+        if (rq && Number(lq.updatedAt || 0) > Number(rq.updatedAt || 0)) { rq.status = lq.status; rq.updatedAt = lq.updatedAt; pendingLocal = true; }
+      });
+      const delQ = new Set([].concat(Array.isArray(remote.deletedQuizIds) ? remote.deletedQuizIds : [], Array.isArray(LOCAL.deletedQuizIds) ? LOCAL.deletedQuizIds : []));
+      STATE.deletedQuizIds = Array.from(delQ);
+      STATE.quizzes = (STATE.quizzes || []).filter(q => !delQ.has(q.id));
+      // quiz submissions: never lose a result that is saved locally but not yet in the sheet
+      if (Number(LOCAL.resetAt || 0) === Number(remote.resetAt || 0)) {
+        const mergedSubs = Object.assign({}, STATE.quizSubmissions || {});
+        Object.entries(LOCAL.quizSubmissions || {}).forEach(([k, v]) => {
+          const r = mergedSubs[k];
+          if (!r || (r.inProgress && !v.inProgress)) { mergedSubs[k] = v; pendingLocal = true; }
+        });
+        STATE.quizSubmissions = mergedSubs;
+      }
       const seeded = migrateFamilies() | seedHistoricalFees();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
       applyBranding();
